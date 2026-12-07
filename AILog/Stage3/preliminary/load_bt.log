@@ -1,0 +1,20 @@
+OK, loading part from text file into a B+-tree on p_partkey.
+Loaded 200000 records.
+Load time: 4.13644 seconds
+
+OK, loading partsupp from text file into a B+-tree on ps_partkey.
+Loaded 800000 records.
+Load time: 44.6268 seconds
+
+OK, loading customer from text file into a B+-tree on c_acctbal.
+Loaded 150000 records.
+Load time: 1.23079 seconds
+
+OK, loading supplier from text file into a B+-tree on s_name.
+Loaded 10000 records.
+Load time: 0.0669467 seconds
+
+
+real	0m50.137s
+user	0m49.750s
+sys	0m0.266s

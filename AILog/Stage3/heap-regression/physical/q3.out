@@ -1,0 +1,5 @@
+|agg.sum_0         |agg.avg_1         |
+|292098            |3.620425          |
+rows: 1, hash: 0xb28021a22c0a3300
+Query time: 0.893602 seconds
+

@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey = p.p_size)
+
+TABLE SCAN part (bplustree file, not sorted), selection: == ([p_p_partkey], [p_p_size]) -> tempTable0: 0 records, not sorted
+PROJECT 1 expressions -> out: 0 records
+
+rows: 0, hash: 0x0, time: 0.12595 seconds

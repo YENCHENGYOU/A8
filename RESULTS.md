@@ -374,3 +374,312 @@ loading cost. This assumes similar execution times on later runs and ignores the
 4. Q11's All.sql timing is not explained (above).
 5. The loading peak disk use was not measured (above).
 6. The Stage 1 limitations listed above still apply.
+
+# A8 Stage 3 results: B+-tree range selection
+
+**Status: Stage 3 validated.** On the B+-tree database (below), the Stage 3 code passed all fifteen
+official queries (row count and hash), both in one `Queries/All.sql` run and in fifteen separate runs,
+with 1024 buffer pages (`AILog/Stage3/bplustree/compare.txt`: `passed 15 /15; All.sql results: 15`). It
+also passed 15 / 15 on the Stage 2 sorted database and on a full heap database before the reload.
+
+## Implementation (modified file scope)
+
+Only `Main/Execution/source/MyDB_LogicalOps.cc` was changed in Stage 3 (no new files). `BPlusSelection`,
+the B+-tree implementation, `MergeJoin.cc`, `main.cc` and all other files are unchanged.
+
+| Part | Responsibility |
+|---|---|
+| `analyzeIndexRange(table, predicates)` | Decides whether a scan has a usable B+-tree range and computes its typed inclusive bounds. The table scan and the join both call it, so they cannot disagree. |
+| `openAliasedBPlus(ctx, inputSpec)` | Builds a `MyDB_BPlusTreeReaderWriter` over the stored tree through the scan's aliased table (same file, root location and last page; aliased attribute names and index attribute). The stored table and its reader-writer are not changed. |
+| `LogicalTableScan::execute` | With a usable range: `BPlusSelection` (aliased tree, temporary output, low, high, complete predicate, projections), output marked not sorted. With a contradictory range: an empty temporary output, base table not read. Otherwise the Stage 1/2 RegularSelection path. |
+| `LogicalJoin::execute` (`prepareInput`) | A direct scan child with a usable range (including a contradictory one) is executed and materialized; the join gets `bool[true]` for that side, the materialized table's page count and "not sorted", and kills the table afterwards. Any other scan child is folded as in Stage 1. |
+
+### Index range extraction rules
+
+- Only a table with file type `bplustree`; the index attribute is the aliased table's `getSortAtt()`.
+- Only top-level conjuncts of the form `att = c`, `att < c`, `att > c`, or the same with the constant on the
+  left (normalized by reversing `<` / `>`), where `att` is exactly the aliased index attribute and `c` is a
+  literal of a matching kind (INT or DOUBLE for an int/double key, STRING for a string key).
+- Not used for bounds: disjunctions, negations, `<>`, comparisons between attributes, comparisons on other
+  attributes, arithmetic on the index attribute.
+- Constants are evaluated with the record computation of the same literal text the predicate uses.
+- The greatest lower bound and the smallest upper bound are kept (`=` gives both).
+- An int key with a double literal: lower bound rounded up, upper bound rounded down, clamped to the int
+  range; this is exact and never excludes a matching record.
+- Missing endpoints: `numeric_limits<int>` / `numeric_limits<double>` lowest and max; for strings `""` and
+  `MyDB_StringAttType::createAttMax()` (`~~~~~~~~~`), which is the same sentinel the B+-tree uses for its own
+  maximum key.
+
+### Inclusive bounds, strict predicates and contradictions
+
+The range passed to `BPlusSelection` is inclusive; the complete original predicate is always applied as
+well, so `key > 100 AND key < 200` reads `[100, 200]` and the predicate removes 100 and 200. If the lower
+bound exceeds the upper bound (for example `key = 5 AND key = 6`) the range is reported as empty and the base
+table is not read; inside a join the empty materialized table is still used as that input.
+
+### Sort order
+
+A B+-tree base table is never physically sorted (only file type `sorted` is), its `getSortAtt()` is kept as
+the index key, and every `BPlusSelection` output is marked not sorted.
+
+## Pre-reload regressions (Stage 3 code)
+
+| Database | Evidence | Result | All.sql wall clock | Plans |
+|---|---|---|---:|---|
+| Stage 2 sorted database (`Build/bin`) | `AILog/Stage3/sorted-regression/` | 15 / 15 in All.sql and separate runs | 38.9 s | same shapes as Stage 2 for all 15 |
+| Full heap database (scratch copy in tmpfs, from the Stage 2 statistics check) | `AILog/Stage3/heap-regression/` | 15 / 15 in All.sql and separate runs | 63.4 s | same shapes as Stage 1 for all 15 |
+
+## Preliminary B+-tree checks
+
+Run in tmpfs (outside the home quota) on part `ON p_partkey`, partsupp `ON ps_partkey`, customer
+`ON c_acctbal` (double key) and supplier `ON s_name` (string key), each result compared with the same query
+on the full heap database. Evidence: `AILog/Stage3/preliminary/` (`tests.txt`, `pNN.sql`, outputs, plans).
+All 17 match.
+
+| Test | What it checks | Plan | Rows |
+|---|---|---|---:|
+| p01 | `key = 100` | B+-tree `[100, 100]` | 1 |
+| p02 | `100 > key` (reversed, one-sided) | B+-tree `[-2147483648, 100]` | 99 |
+| p03 | three bounds, strict endpoints | B+-tree `[1005, 1010]` | 4 |
+| p04 | `key = 5 AND key = 6` | empty range `[6, 5]`, table not read | 0 |
+| p05 | duplicate keys (`ps_partkey = 77`) | B+-tree `[77, 77]` | 4 |
+| p06 | OR | table scan (no range) | 19 |
+| p07 | NOT and arithmetic on the key | table scan (no range) | 7 |
+| p08 | attribute = attribute | table scan (no range) | 0 |
+| p09 | double literals on an int key | B+-tree `[4, 10]` | 7 |
+| p10 | double key, two strict bounds | B+-tree `[9990, 9995.5]` | 83 |
+| p11 | string key equality | B+-tree `[Supplier#000000010, Supplier#000000010]` | 1 |
+| p12 | string key lower bound only | B+-tree `[Supplier#000009990, ~~~~~~~~~]` | 10 |
+| p13 | join, both sides indexed | both materialized, ScanJoin on actual pages (1 and 86) | 36 |
+| p14 | join, contradictory index side | empty materialized input; other side folded | 0 |
+| p15 | join, B+-trees without a usable range | both folded (`bplustree file, not sorted`) | 1 |
+| p16 | `int key = 2.5` | empty range `[3, 2]` | 0 |
+| p17 | upper bound beyond the int range | B+-tree `[199995, 2147483647]` | 5 |
+
+## Database replacement (authorized)
+
+- **Organizations (student decision):** lineitem `AS BPLUSTREE ON l_shipdate`, orders
+  `AS BPLUSTREE ON o_orderdate`, part `AS BPLUSTREE ON p_partkey`, partsupp `AS BPLUSTREE ON ps_partkey`;
+  customer, supplier, nation and region heap. No other index or storage experiment was run on the home
+  file system. Schema script: `AILog/Stage3/bplustree/CreateTablesBPlusTree.sql`.
+- Prerequisites were checked first (build, all eight `.tbl` files and the `tpch` link present, quota). The
+  nine Stage 2 files `lineitem.bin`, `orders.bin`, `part.bin`, `partsupp.bin`, `customer.bin`,
+  `supplier.bin`, `nation.bin`, `region.bin` and `myCat` in `Build/bin` were deleted by exact literal
+  path; nothing else was removed.
+- Loaded from `Build/bin` with `./sqlUnitTest` and 1024 buffer pages (`create.log`, `load.log`).
+
+## B+-tree database
+
+| Table | Organization | Load time (s) | `.bin` bytes | Pages (lastPage + 1) | Root page | Heap pages (Stage 1) |
+|---|---|---:|---:|---:|---:|---:|
+| customer | heap | 0.553 | 26,869,760 | 205 | – | 205 |
+| lineitem | B+-tree on l_shipdate | 1858.080 | 1,784,676,352 | 13,616 | 6,243 | 7,367 |
+| nation | heap | 0.001 | 131,072 | 1 | – | 1 |
+| orders | B+-tree on o_orderdate | 110.631 | 284,295,168 | 2,169 | 0 | 1,465 |
+| part | B+-tree on p_partkey | 3.381 | 55,443,456 | 423 | 0 | 212 |
+| partsupp | B+-tree on ps_partkey | 42.905 | 249,692,160 | 1,905 | 0 | 956 |
+| region | heap | 0.001 | 131,072 | 1 | – | 1 |
+| supplier | heap | 0.017 | 1,572,864 | 12 | – | 12 |
+| **Total** | | **2015.57** (33 min 35.979 s wall clock for the whole script) | **2,402,811,904** | | | |
+
+- Root page and index attribute (`l_shipdate`, `o_orderdate`, `p_partkey`, `ps_partkey`) are the catalog's
+  `rootLocation` and `sortAtt`. (The other three trees report root page 0; that is the value the supplied
+  B+-tree stores.)
+- **Catalog check:** compared with the heap catalog built from the same text files, only `fileType`,
+  `lastPage`, `rootLocation` and `sortAtt` differ. Tuple counts and per-attribute distinct-value counts are
+  identical, so the optimizer's size estimates are the same as in Stages 1 and 2; only the page counts it
+  sees (larger B+-tree files) differ.
+- **Storage overhead (measured):** 2,402,811,904 bytes against 1,339,424,768 bytes for the heap (and sorted)
+  database: 1.79× as large, i.e. about 79.4% more storage than Stage 1, an extra 1,063,387,136 bytes
+  (about 1.06 GB). The four B+-tree files have 1.48–
+  2.00× the pages of their heap versions (lineitem 1.85×).
+- **Load cost (measured):** 2015.98 s wall clock against 18.57 s (Stage 1 heap) and 63.18 s (Stage 2
+  sorted); lineitem alone took 1858 s (31 minutes).
+- **Records loaded** (`load.log`): customer 150,000; lineitem 6,001,215; nation 25; orders 1,500,000;
+  part 200,000; partsupp 800,000; region 5; supplier 10,000, the expected TPC-H counts.
+
+## Correctness (1024 buffer pages)
+
+| Run | Evidence | Result |
+|---|---|---|
+| All.sql (one process) | `AILog/Stage3/bplustree/all.log` | 15 / 15 match row count and hash; 1 min 7.296 s wall clock |
+| Fifteen separate runs | `AILog/Stage3/bplustree/physical/qN.out`, `qN.physical.txt` | 15 / 15 match |
+| Comparison | `AILog/Stage3/bplustree/compare.txt` | `passed 15 /15; All.sql results: 15` |
+
+Expected (Stage 1 reference, PROMPTS.md section 8) and actual row counts and hashes:
+
+| Q | Expected rows | Expected hash | All.sql rows | All.sql hash | Separate rows | Separate hash | Result |
+|---|---:|---|---:|---|---:|---|---|
+| 1 | 1 | `0x1bfc07baf975ce23` | 1 | `0x1bfc07baf975ce23` | 1 | `0x1bfc07baf975ce23` | PASS |
+| 2 | 1,057 | `0xe89b3c9161b6c3d2` | 1,057 | `0xe89b3c9161b6c3d2` | 1,057 | `0xe89b3c9161b6c3d2` | PASS |
+| 3 | 1 | `0xb28021a22c0a3300` | 1 | `0xb28021a22c0a3300` | 1 | `0xb28021a22c0a3300` | PASS |
+| 4 | 5 | `0x7d24e0190de13daf` | 5 | `0x7d24e0190de13daf` | 5 | `0x7d24e0190de13daf` | PASS |
+| 5 | 1 | `0xdfb44c597d176c62` | 1 | `0xdfb44c597d176c62` | 1 | `0xdfb44c597d176c62` | PASS |
+| 6 | 2 | `0xd1fa019452122848` | 2 | `0xd1fa019452122848` | 2 | `0xd1fa019452122848` | PASS |
+| 7 | 119,448 | `0xc1242232bbe1052d` | 119,448 | `0xc1242232bbe1052d` | 119,448 | `0xc1242232bbe1052d` | PASS |
+| 8 | 2,347 | `0xc6a4c46e8572cae6` | 2,347 | `0xc6a4c46e8572cae6` | 2,347 | `0xc6a4c46e8572cae6` | PASS |
+| 9 | 10,000 | `0xf29274a8d8074c40` | 10,000 | `0xf29274a8d8074c40` | 10,000 | `0xf29274a8d8074c40` | PASS |
+| 10 | 155 | `0x683dc2aaf44911aa` | 155 | `0x683dc2aaf44911aa` | 155 | `0x683dc2aaf44911aa` | PASS |
+| 11 | 72,172 | `0x11f64c9c8941708` | 72,172 | `0x11f64c9c8941708` | 72,172 | `0x11f64c9c8941708` | PASS |
+| 12 | 1,581 | `0x9b1fe230e3b1a5da` | 1,581 | `0x9b1fe230e3b1a5da` | 1,581 | `0x9b1fe230e3b1a5da` | PASS |
+| 13 | 97 | `0x7366492098b9c582` | 97 | `0x7366492098b9c582` | 97 | `0x7366492098b9c582` | PASS |
+| 14 | 36 | `0x3d65202ffc290432` | 36 | `0x3d65202ffc290432` | 36 | `0x3d65202ffc290432` | PASS |
+| 15 | 6 | `0x5941f94d6acb4fff` | 6 | `0x5941f94d6acb4fff` | 6 | `0x5941f94d6acb4fff` | PASS |
+
+After the runs `Build/bin` contained only the eight `.bin` files, `myCat`, `physical.txt` and
+`sqlUnitTest`: every temporary file (`tempFile`, `tempTableN.bin`, `aggOut.bin`) seen during the queries
+had been removed.
+
+## Query times and plans
+
+Times are the program's query time in seconds (All.sql: one process; sep: one process per query). Every
+column was measured the same way in its stage; All.sql times are compared only with All.sql times and
+separate-run times only with separate-run times. Full table: `AILog/Stage3/bplustree/timings.txt`.
+
+| Q | S1 All | S2 All | S3 All | S1 sep | S2 sep | S3 sep | S1/S3 sep | S2/S3 sep | Stage 3 plan |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 1.797 | 1.843 | 0.430 | 1.708 | 1.754 | 0.012 | 142.6× | 146.5× | B+-tree scan |
+| 2 | 1.575 | 1.629 | 5.759 | 2.222 | 2.112 | 2.285 | 0.97× | 0.92× | table scan |
+| 3 | 0.419 | 0.428 | 0.914 | 0.962 | 0.563 | 0.993 | 0.97× | 0.57× | table scan |
+| 4 | 0.617 | 0.588 | 0.822 | 1.329 | 0.907 | 1.258 | 1.06× | 0.72× | table scan |
+| 5 | 1.649 | 1.496 | 0.440 | 2.484 | 2.465 | 0.934 | 2.66× | 2.64× | B+-tree scan |
+| 6 | 5.351 | 1.931 | 6.170 | 6.199 | 3.093 | 6.977 | 0.89× | 0.44× | 1 sort-merge |
+| 7 | 0.552 | 0.557 | 0.671 | 1.200 | 1.384 | 0.857 | 1.40× | 1.61× | 4 scan |
+| 8 | 6.509 | 6.222 | 1.747 | 7.430 | 7.197 | 2.625 | 2.83× | 2.74× | B+-tree scan, 5 scan |
+| 9 | 25.436 | 8.360 | 28.078 | 26.252 | 6.237 | 29.104 | 0.90× | 0.21× | 1 sort-merge, 3 scan |
+| 10 | 0.421 | 0.406 | 0.438 | 0.599 | 0.529 | 0.983 | 0.61× | 0.54× | 5 scan |
+| 11 | 10.003 | 9.513 | 11.698 | 10.984 | 5.382 | 12.917 | 0.85× | 0.42× | 1 sort-merge, 3 scan |
+| 12 | 2.841 | 2.441 | 3.116 | 3.491 | 3.360 | 4.096 | 0.85× | 0.82× | 6 scan |
+| 13 | 0.401 | 0.265 | 0.029 | 0.787 | 0.790 | 0.095 | 8.3× | 8.4× | B+-tree scan, 1 scan |
+| 14 | 0.243 | 0.165 | 0.202 | 0.457 | 0.461 | 0.023 | 19.9× | 20.0× | 2 B+-tree scans, 2 scan |
+| 15 | 6.041 | 0.976 | 6.359 | 6.390 | 1.465 | 7.961 | 0.80× | 0.18× | 1 sort-merge, 1 scan |
+
+(S1 = Stage 1 heap database; S2 = Stage 2 sorted database; S3 = Stage 3 B+-tree database. A ratio above 1
+means Stage 3 is faster. No query used MergeJoin or the Block Nested Loop Join in Stage 3.)
+
+| Measurement (same method in every stage) | Stage 1 | Stage 2 | Stage 3 | S3 vs S1 | S3 vs S2 |
+|---|---:|---:|---:|---|---|
+| All.sql wall clock | 64.6 s | 37.3 s | 67.3 s | 4.2% slower | 80.3% slower |
+| Sum of the fifteen separate-run times | 72.5 s | 37.7 s | 71.1 s | 1.9% faster | 88.7% slower |
+| Load wall clock | 18.6 s | 63.2 s | 2015.98 s | 108× longer | 32× longer |
+| Database size (bytes) | 1,339,424,768 | 1,339,424,768 | 2,402,811,904 | +79.4% | +79.4% |
+
+### Q1 and Q5: range on l_shipdate
+
+- **Q1:** `B+-TREE SCAN of lineitem on l_l_shipdate in [1994-05-12, 1994-05-12]`, with the complete
+  predicate (the shipdate equality plus the commitdate and receiptdate equalities) as residual; 1 record.
+  Separate run 1.708 s (Stage 1) / 1.754 s (Stage 2) → 0.012 s; in All.sql 1.797 / 1.843 → 0.430 s.
+- **Q5:** `in [1998-06-01, 1998-12-01]` from `l_shipdate < "1998-12-01" AND l_shipdate > "1998-06-01"`;
+  the strict comparisons stay in the predicate; 307,068 records (5.1% of lineitem), then the hash
+  aggregate. Separate 2.48 / 2.47 → 0.93 s; All.sql 1.65 / 1.50 → 0.44 s.
+- The Q1 All.sql time (0.430 s) is much larger than its separate time (0.012 s). Q1 is the first query of
+  All.sql; the cause was not investigated.
+
+### Q13: range on o_orderdate
+
+`B+-TREE SCAN of orders on o_o_orderdate in [1995-03-15, 1995-03-15]` with residual
+`o_totalprice > 250000.0`, materialized as a 97-record, 1-page temporary table. The join is a ScanJoin of
+customer (folded, 205 pages) and that table (1 page, its actual size); in Stages 1 and 2 the same ScanJoin
+read orders as a folded 1,465-page input. Separate 0.787 / 0.790 → 0.095 s (8.3×).
+
+### Q14: two indexed inputs
+
+- part: `in [150000, 150010]` → 9 records; partsupp: `in [150000, 150010]` → 36 records. The range is
+  inclusive; the strict predicates `> 150000` and `< 150010` are applied as residuals, and 9 records is
+  exactly keys 150001–150009, so the endpoints were removed.
+- Both are materialized; the ScanJoin uses their actual sizes (`pages: left 1, right 1`), against 212 and
+  956 pages in Stage 2. The supplier join then gets the 1-page result.
+- Separate 0.457 / 0.461 → 0.023 s (about 20×). In All.sql Stage 3 (0.202 s) is faster than Stage 1
+  (0.243 s) but slower than Stage 2 (0.165 s); with times this small the difference is not analysed.
+
+### Q8: index relevant, plan changed
+
+The lineitem side has the shipdate range: `B+-TREE SCAN … in [1998-06-01, 1998-12-01]` with the shipmode
+disjunction as residual; 87,329 records in 31 pages. In Stages 1 and 2, lineitem (7,367 pages) joined
+partsupp (956 pages) by a SortMergeJoin; in Stage 3 the materialized 31-page table joins partsupp (1,905
+pages) by a ScanJoin, so the plan has no sort-merge join at all (5 ScanJoins). Q8 shows that an index
+selection can shrink the actual join input enough to change the join algorithm: a SortMergeJoin is chosen
+only when both inputs exceed half the buffer (512 pages), and the materialized 31-page input no longer does. Separate 7.43 / 7.20 →
+2.62 s; All.sql 6.51 / 6.22 → 1.75 s (2.7–3.7× faster across the two methods).
+
+### Q6, Q9, Q11: MergeJoin lost
+
+lineitem and orders are now B+-trees, which are never treated as sorted, so the lineitem–orders join has
+no known input order and is a SortMergeJoin again (both inputs exceed 512 pages: 13,616 and 2,169 pages).
+
+- **Q6:** SortMergeJoin of lineitem and orders (both folded, with their selections); output not sorted.
+  Separate 3.09 s (Stage 2) → 6.98 s, also slower than Stage 1's 6.20 s.
+- **Q9:** SortMergeJoin of l1 and orders; its output is marked sorted on `l1_l_orderkey` (a sort-merge
+  output is ordered on its merge key). The next join (with the supplier–nation result) is a ScanJoin and
+  loses the order, and l2 is a B+-tree (not sorted), so the top join with l2 is a ScanJoin over l2's 13,616
+  pages. Same shape as Stage 1. Separate 6.24 → 29.10 s (Stage 1 26.25 s).
+- **Q11:** SortMergeJoin of l2 and orders, output sorted on `o_o_orderkey`; the next join with l1 cannot be
+  a MergeJoin because l1 (a B+-tree) is not sorted, so it is a ScanJoin. Stage 2 had two MergeJoins here.
+  Separate 5.38 → 12.92 s (Stage 1 10.98 s).
+- **Sorting cost:** each of these plans sorts the filtered lineitem and orders inputs, which Stage 2's
+  MergeJoins avoided. Stage 3 is also slower than Stage 1 on all three, although the plan shapes are the
+  same as Stage 1's. One measured difference is that a full read of the B+-tree files covers more pages
+  (lineitem 13,616 instead of 7,367; orders 2,169 instead of 1,465), but the time was not broken down by
+  operator, so how much of each slowdown comes from sorting, from the larger files or from run-to-run
+  variability is not established.
+
+### Q15: index not relevant
+
+The selection is on `l_orderkey`, not on the index attribute `l_shipdate`, so no range is extracted;
+lineitem is read in full, and the lineitem–orders join is a SortMergeJoin (output not sorted) followed by a
+ScanJoin with part. Separate 1.46 s (Stage 2) → 7.96 s, and slower than Stage 1 (6.39 s); All.sql 0.98 s
+(Stage 2) → 6.36 s (Stage 1 6.04 s). As for Q6/Q9/Q11, the cause of the extra time relative to Stage 1 was not
+measured.
+
+### Queries without an index range (Q2–Q4, Q7, Q10, Q12)
+
+Same plans as Stage 1. Times mostly rose (for example Q12 separate 3.36 → 4.10 s); Q7's separate run was faster (1.38 → 0.86 s), its All.sql time slightly slower. Q2, a
+full lineitem scan, took 5.76 s in All.sql against 1.63 s in Stage 2 but 2.28 s in its separate run; the
+difference between the two methods was not investigated.
+
+## Trade-offs
+
+- **Selection cost falls** when a query has a selective range on the index attribute: Q1 (≈140×), Q13
+  (≈8×), Q14 (≈20×), Q5 (≈2.6×).
+- **Join input falls** when such a selection feeds a join: Q8, Q13 and Q14 join small materialized tables
+  with their actual page counts; in Q8 that removed a sort-merge join.
+- **MergeJoin is lost** for the lineitem–orders joins (Q6, Q9, Q11, Q15), because the files are no longer
+  sorted on the join keys; these queries were 2.3–5.4× slower than in Stage 2 (separate runs).
+- **Full scans read larger files:** the B+-tree files hold the same records in 1.48–2.00× the pages.
+- **Construction and storage:** 2015.98 s to load instead of 18.6 s / 63.2 s, and about 79.4% (1.06 GB)
+  more disk than Stage 1.
+- **Overall on this workload:** Stage 2 (sorted lineitem and orders) is the fastest of the three
+  organizations for this particular workload. The B+-tree database is slower than the sorted database (All.sql 67.3 s vs
+  37.3 s) and about as fast as the heap database (67.3 s vs 64.6 s in All.sql; 71.1 s vs 72.5 s summed over
+  separate runs). There is no break-even point against Stage 2 for this workload, because Stage 3 is slower
+  per execution as well. Stage 3 is not universally faster: it wins on queries with selective ranges on
+  the indexed attributes and loses on queries that relied on sorted lineitem and orders.
+
+## Disk quota and temporary files
+
+- Before the deletion: 6,633 MB used of 10,240 MB (soft) / 13,312 MB (hard). After deleting the nine
+  files: 5,355 MB.
+- **During the load (measured, sampled):** `quota` was sampled 117 times (about every 17 s; each call is
+  slow): 5,375–7,473 MB (`quota-during-load.log`). `Build/bin` was also measured with `du -sb` (apparent size)
+  878 times (about every 2 s; `dirsize-during-load.log`): it grew monotonically, the largest sample was
+  2,416,001,949 bytes, equal to the final size, and no temporary file appeared in any sample. So the
+  B+-tree load's directory size peaked at its final size *as far as the samples show*; usage between
+  samples was not measured, and the largest quota sample is not a confirmed peak.
+- After the load: 7,647 MB.
+- **During the queries (sampled):** `Build/bin` (`du -sb`, about 1 s samples) ranged 2,416,000,361–3,148,037,481 bytes,
+  i.e. up to about 732 MB of temporary tables above the database; only 8 quota samples were taken
+  (7,649–8,308 MB). These are sampled values, not a confirmed peak.
+- After the queries: 7,647 MB; all temporary files had been removed.
+
+## Known limitations (Stage 3)
+
+1. Bounds come only from top-level `=`, `<`, `>` between the exact index attribute and a literal; ranges
+   inside OR/NOT, `<>`, or over expressions are not used (by the specification).
+2. A B+-tree's key order is not exploited: B+-tree outputs are always "not sorted", so MergeJoin is never
+   used on B+-tree tables.
+3. The cost of the range scan (pages read) is not reported in the plan; the analysis above uses times,
+   record counts and file sizes only.
+4. The Q1 and Q2 All.sql timings and the per-operator causes of the Q6/Q9/Q11/Q15 slowdowns relative to
+   Stage 1 were not investigated.
+5. Peak disk use during loading and querying was sampled, not established.
+6. The Stage 1 and Stage 2 limitations listed above still apply (except that no table is sorted now).

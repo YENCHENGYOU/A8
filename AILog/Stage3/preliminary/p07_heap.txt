@@ -1,0 +1,11 @@
+|p.p_partkey       |
+|1                 |
+|2                 |
+|3                 |
+|4                 |
+|6                 |
+|7                 |
+|8                 |
+rows: 7, hash: 0x9b2ce000c5e8d6af
+Query time: 0.11023 seconds
+

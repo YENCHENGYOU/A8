@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey = 5) AND (p.p_partkey = 6)
+
+B+-TREE SCAN of part on p_p_partkey in [6, 5] (empty range: the bounds contradict, the table was not read), predicate && (== ([p_p_partkey], int[5]), == ([p_p_partkey], int[6])) -> tempTable0: 0 records, not sorted
+PROJECT 1 expressions -> out: 0 records
+
+rows: 0, hash: 0x0, time: 0.000368362 seconds

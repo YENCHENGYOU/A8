@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey < 10 OR p.p_partkey > 199990)
+
+TABLE SCAN part (bplustree file, not sorted), selection: || (< ([p_p_partkey], int[10]), > ([p_p_partkey], int[199990])) -> tempTable0: 19 records, not sorted
+PROJECT 1 expressions -> out: 19 records
+
+rows: 19, hash: 0x22c3b26dcdb3e23b, time: 0.136292 seconds

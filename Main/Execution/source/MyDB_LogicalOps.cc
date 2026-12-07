@@ -11,6 +11,8 @@
 #include "ScanJoin.h"
 #include "SortMergeJoin.h"
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <set>
 #include <sys/stat.h>
 
@@ -39,6 +41,12 @@
 //    the Stage 1 rule applies
 //  * MergeJoin / SortMergeJoin outputs are sorted on the merge key (left attribute if it is in
 //    the output, else the right one); ScanJoin and BlockNestedLoopJoin outputs are not sorted
+//
+// Stage 3 additions (B+-trees):
+//  * a scan of a B+-tree whose predicates bound the index attribute (analyzeIndexRange) is run
+//    as a BPlusSelection over the inclusive range, with the complete predicate; its output is not
+//    sorted.  A join executes and materializes such a scan child instead of folding it
+//  * a B+-tree's getSortAtt () is its index key only, never a physical order (baseOrder)
 
 // ---------------------------------------------------------------------------------------------
 // helpers
@@ -142,6 +150,143 @@ string orderIfKept (const string &order, MyDB_SchemaPtr outSchema) {
 
 string orderDesc (const string &order) {
 	return order == "none" ? "not sorted" : "sorted on " + order;
+}
+
+// ---- Stage 3: B+-tree ranges ----
+
+// the inclusive index range a scan's predicates allow on a B+-tree's index attribute.
+// usable: at least one top-level conjunct bounds the index attribute; empty: the bounds contradict
+struct IndexRange {
+	bool usable = false;
+	bool empty = false;
+	string att;
+	MyDB_AttValPtr low, high;
+};
+
+bool isLiteral (ExprTreePtr e) {
+	ExprKind k = e->kind ();
+	return k == INT_LITERAL || k == DOUBLE_LITERAL || k == STRING_LITERAL;
+}
+
+// works out the range for a scan of table (the aliased input table) with these predicates.  Only
+// top-level conjuncts of the form att = c, att < c, att > c (or with c on the left, reversed),
+// where att is exactly the index attribute and c is a literal of a matching kind, contribute.
+// The constants are evaluated through the record computation of the same literal text the
+// predicate uses.  The bounds are inclusive; the complete predicate is still applied, so strict
+// comparisons stay exact
+IndexRange analyzeIndexRange (MyDB_TablePtr table, vector <ExprTreePtr> &preds) {
+
+	IndexRange r;
+	if (table->getFileType () != "bplustree")
+		return r;
+	string att = normalizeOrder (table->getSortAtt ());
+	if (att == "none" || !schemaHas (table->getSchema (), att))
+		return r;
+	MyDB_AttTypePtr type = table->getSchema ()->getAttByName (att).second;
+	string typeName = type->toString ();
+	bool isInt = typeName == "int", isDouble = typeName == "double", isString = typeName == "string";
+	if (!isInt && !isDouble && !isString)
+		return r;
+
+	MyDB_RecordPtr rec = make_shared <MyDB_Record> (table->getSchema ());
+	bool haveLow = false, haveHigh = false;
+	double lowD = 0, highD = 0;
+	string lowS, highS;
+
+	for (auto &p : preds) {
+		ExprKind k = p->kind ();
+		if (k != EQ_OP && k != LT_OP && k != GT_OP)
+			continue;
+		ExprTreePtr lhs = p->getLHS (), rhs = p->getRHS ();
+		if (lhs == nullptr || rhs == nullptr)
+			continue;
+		bool attLeft = lhs->isId () && lhs->getId () == att && isLiteral (rhs);
+		bool attRight = rhs->isId () && rhs->getId () == att && isLiteral (lhs);
+		if (!attLeft && !attRight)
+			continue;
+		ExprTreePtr lit = attLeft ? rhs : lhs;
+		bool numericLit = lit->kind () == INT_LITERAL || lit->kind () == DOUBLE_LITERAL;
+		if (isString ? lit->kind () != STRING_LITERAL : !numericLit)
+			continue;
+
+		// normalize to att OP c
+		ExprKind op = k;
+		if (attRight && k == LT_OP) op = GT_OP;
+		else if (attRight && k == GT_OP) op = LT_OP;
+		bool givesLow = (op == EQ_OP || op == GT_OP);
+		bool givesHigh = (op == EQ_OP || op == LT_OP);
+
+		MyDB_AttValPtr v = rec->compileComputation (lit->toString ()) ();
+		r.usable = true;
+		if (isString) {
+			string c = v->toString ();
+			if (givesLow && (!haveLow || c > lowS)) { lowS = c; haveLow = true; }
+			if (givesHigh && (!haveHigh || c < highS)) { highS = c; haveHigh = true; }
+		} else {
+			double c = v->toDouble ();
+			// an int key: the smallest int >= c and the largest int <= c lose no record
+			double cLow = isInt ? ceil (c) : c;
+			double cHigh = isInt ? floor (c) : c;
+			if (givesLow && (!haveLow || cLow > lowD)) { lowD = cLow; haveLow = true; }
+			if (givesHigh && (!haveHigh || cHigh < highD)) { highD = cHigh; haveHigh = true; }
+		}
+	}
+	if (!r.usable)
+		return r;
+	r.att = att;
+
+	if (isString) {
+		auto lo = make_shared <MyDB_StringAttVal> ();
+		lo->set (haveLow ? lowS : string (""));
+		r.low = lo;
+		if (haveHigh) {
+			auto hi = make_shared <MyDB_StringAttVal> ();
+			hi->set (highS);
+			r.high = hi;
+		} else {
+			r.high = type->createAttMax ();
+		}
+		r.empty = r.low->toString () > r.high->toString ();
+	} else if (isInt) {
+		double lo = haveLow ? lowD : (double) numeric_limits <int> :: lowest ();
+		double hi = haveHigh ? highD : (double) numeric_limits <int> :: max ();
+		// a bound outside the int range: no int can be below / above it
+		if (lo > (double) numeric_limits <int> :: max () || hi < (double) numeric_limits <int> :: lowest ())
+			r.empty = true;
+		lo = max (lo, (double) numeric_limits <int> :: lowest ());
+		hi = min (hi, (double) numeric_limits <int> :: max ());
+		auto l = make_shared <MyDB_IntAttVal> (); l->set ((int) lo); r.low = l;
+		auto h = make_shared <MyDB_IntAttVal> (); h->set ((int) hi); r.high = h;
+		if (lo > hi)
+			r.empty = true;
+	} else {
+		double lo = haveLow ? lowD : numeric_limits <double> :: lowest ();
+		double hi = haveHigh ? highD : numeric_limits <double> :: max ();
+		auto l = make_shared <MyDB_DoubleAttVal> (); l->set (lo); r.low = l;
+		auto h = make_shared <MyDB_DoubleAttVal> (); h->set (hi); r.high = h;
+		r.empty = lo > hi;
+	}
+	return r;
+}
+
+// a B+-tree reader-writer over the stored tree, through the scan's aliased table description
+// (same file, root location and last page; aliased attribute names and index attribute).  The
+// stored table and its reader-writer are not changed.  nullptr if it is not a stored B+-tree
+MyDB_BPlusTreeReaderWriterPtr openAliasedBPlus (ExecContext &ctx, MyDB_TablePtr inputSpec) {
+	string name = inputSpec->getName ();
+	if (ctx.allBPlusReaderWriters.count (name) == 0) {
+		cout << "Execution error: " << name << " is not a stored B+-tree.\n";
+		return nullptr;
+	}
+	MyDB_TablePtr stored = ctx.allBPlusReaderWriters[name]->getTable ();
+	if (stored->getStorageLoc () != inputSpec->getStorageLoc ()) {
+		cout << "Execution error: the aliased description of " << name << " does not match its storage.\n";
+		return nullptr;
+	}
+	if (stored->lastPage () >= 0 && inputSpec->lastPage () != stored->lastPage ())
+		inputSpec->setLastPage (stored->lastPage ());
+	inputSpec->setRootLocation (stored->getRootLocation ());
+	return make_shared <MyDB_BPlusTreeReaderWriter> (inputSpec->getSortAtt (), inputSpec, ctx.bufferMgr);
 }
 
 // the number of records actually in a table
@@ -250,7 +395,12 @@ struct JoinInput {
 // gets one input ready: a scan child is folded (its aliased base table, its predicates);
 // any other child is executed and its (temporary) output is used with bool[true]
 bool prepareInput (LogicalOpPtr child, ExecContext &ctx, int depth, const string &side, JoinInput &in) {
+	bool indexScan = false;
 	if (child->isTableScan ()) {
+		LogicalTableScan *scan = child->toTableScan ();
+		indexScan = analyzeIndexRange (scan->getInputTable (), scan->getPredicates ()).usable;
+	}
+	if (child->isTableScan () && !indexScan) {
 		LogicalTableScan *scan = child->toTableScan ();
 		in.rw = openAliasedBase (ctx, scan->getInputTable ());
 		if (in.rw == nullptr)
@@ -309,12 +459,37 @@ string keysToString (vector <pair <string, string>> &keys) {
 MyDB_TableReaderWriterPtr LogicalTableScan :: execute (ExecContext &ctx, int depth) {
 
 	returnedBaseTable = false;
+	string predicate = conjunction (selectionPred);
+
+	// a B+-tree whose index attribute the predicates bound: a range selection (or, if the
+	// bounds contradict, an empty output without reading the table).  Not sorted
+	IndexRange range = analyzeIndexRange (inputSpec, selectionPred);
+	if (range.usable) {
+		MyDB_TableReaderWriterPtr output = makeTempOutput (ctx, outputSpec);
+		if (!range.empty) {
+			MyDB_BPlusTreeReaderWriterPtr tree = openAliasedBPlus (ctx, inputSpec);
+			if (tree == nullptr) {
+				ctx.bufferMgr->killTable (output->getTable ());
+				return nullptr;
+			}
+			BPlusSelection op (tree, output, range.low, range.high, predicate,
+				projectionsFor (outputSpec->getSchema ()));
+			op.run ();
+		}
+		output->getTable ()->setSortAtt ("none");
+		long n = countRecords (output);
+		ctx.line (depth) << "B+-TREE SCAN of " << inputSpec->getName () << " on " << range.att << " in ["
+			<< range.low->toString () << ", " << range.high->toString () << "]"
+			<< (range.empty ? " (empty range: the bounds contradict, the table was not read)" : "")
+			<< ", predicate " << predicate << " -> " << output->getTable ()->getName () << ": " << n
+			<< " records, not sorted\n";
+		return output;
+	}
 
 	MyDB_TableReaderWriterPtr input = openAliasedBase (ctx, inputSpec);
 	if (input == nullptr)
 		return nullptr;
 
-	string predicate = conjunction (selectionPred);
 	MyDB_TableReaderWriterPtr output = makeTempOutput (ctx, outputSpec);
 	{
 		RegularSelection op (input, output, predicate, projectionsFor (outputSpec->getSchema ()));

@@ -1,0 +1,37 @@
+OK, loading customer from text file.
+Loaded 150000 records.
+Load time: 0.55325 seconds
+
+OK, loading lineitem from text file into a B+-tree on l_shipdate.
+Loaded 6001215 records.
+Load time: 1858.08 seconds
+
+OK, loading nation from text file.
+Loaded 25 records.
+Load time: 0.00126085 seconds
+
+OK, loading orders from text file into a B+-tree on o_orderdate.
+Loaded 1500000 records.
+Load time: 110.631 seconds
+
+OK, loading part from text file into a B+-tree on p_partkey.
+Loaded 200000 records.
+Load time: 3.3806 seconds
+
+OK, loading partsupp from text file into a B+-tree on ps_partkey.
+Loaded 800000 records.
+Load time: 42.905 seconds
+
+OK, loading region from text file.
+Loaded 5 records.
+Load time: 0.000850195 seconds
+
+OK, loading supplier from text file.
+Loaded 10000 records.
+Load time: 0.017401 seconds
+
+
+real	33m35.979s
+user	22m9.609s
+sys	5m57.005s
+load rc=0

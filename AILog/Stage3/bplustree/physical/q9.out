@@ -1,0 +1,54 @@
+|att.temp1         |n.n_name          |agg.sum_0         |
+|name: Supplier#000|UNITED KINGDOM    |71                |
+|name: Supplier#000|IRAQ              |101               |
+|name: Supplier#000|INDONESIA         |74                |
+|name: Supplier#000|EGYPT             |80                |
+|name: Supplier#000|EGYPT             |77                |
+|name: Supplier#000|ALGERIA           |102               |
+|name: Supplier#000|CHINA             |70                |
+|name: Supplier#000|PERU              |50                |
+|name: Supplier#000|IRAQ              |87                |
+|name: Supplier#000|IRAQ              |73                |
+|name: Supplier#000|FRANCE            |69                |
+|name: Supplier#000|INDONESIA         |95                |
+|name: Supplier#000|ARGENTINA         |89                |
+|name: Supplier#000|VIETNAM           |68                |
+|name: Supplier#000|CHINA             |70                |
+|name: Supplier#000|ARGENTINA         |64                |
+|name: Supplier#000|IRAN              |69                |
+|name: Supplier#000|ALGERIA           |76                |
+|name: Supplier#000|IRAN              |95                |
+|name: Supplier#000|IRAN              |65                |
+|name: Supplier#000|SAUDI ARABIA      |73                |
+|name: Supplier#000|VIETNAM           |92                |
+|name: Supplier#000|CHINA             |69                |
+|name: Supplier#000|VIETNAM           |55                |
+|name: Supplier#000|IRAQ              |87                |
+|name: Supplier#000|JAPAN             |79                |
+|name: Supplier#000|GERMANY           |76                |
+|name: Supplier#000|ARGENTINA         |73                |
+|name: Supplier#000|JORDAN            |81                |
+|name: Supplier#000|KENYA             |56                |
+|name: Supplier#000|UNITED STATES     |94                |
+|name: Supplier#000|IRAQ              |62                |
+|name: Supplier#000|ALGERIA           |70                |
+|name: Supplier#000|UNITED STATES     |58                |
+|name: Supplier#000|MOZAMBIQUE        |75                |
+|name: Supplier#000|MOZAMBIQUE        |72                |
+|name: Supplier#000|MOROCCO           |78                |
+|name: Supplier#000|INDIA             |80                |
+|name: Supplier#000|EGYPT             |73                |
+|name: Supplier#000|ARGENTINA         |56                |
+|name: Supplier#000|CANADA            |66                |
+|name: Supplier#000|IRAQ              |56                |
+|name: Supplier#000|BRAZIL            |65                |
+|name: Supplier#000|BRAZIL            |69                |
+|name: Supplier#000|FRANCE            |68                |
+|name: Supplier#000|MOZAMBIQUE        |74                |
+|name: Supplier#000|FRANCE            |75                |
+|name: Supplier#000|GERMANY           |74                |
+|name: Supplier#000|INDIA             |92                |
+|name: Supplier#000|PERU              |86                |
+rows: 10000, hash: 0xf29274a8d8074c40
+Query time: 29.1038 seconds
+

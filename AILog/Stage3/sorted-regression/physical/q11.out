@@ -1,0 +1,54 @@
+|c.c_name          |n.n_name          |agg.sum_0         |
+|Customer#000000004|EGYPT             |2                 |
+|Customer#000000007|CHINA             |6                 |
+|Customer#000000010|ETHIOPIA          |2                 |
+|Customer#000000011|UNITED KINGDOM    |4                 |
+|Customer#000000013|CANADA            |5                 |
+|Customer#000000016|IRAN              |3                 |
+|Customer#000000019|CHINA             |3                 |
+|Customer#000000022|CANADA            |5                 |
+|Customer#000000023|CANADA            |2                 |
+|Customer#000000025|JAPAN             |6                 |
+|Customer#000000026|RUSSIA            |4                 |
+|Customer#000000028|INDIA             |5                 |
+|Customer#000000029|ALGERIA           |4                 |
+|Customer#000000031|UNITED KINGDOM    |1                 |
+|Customer#000000034|MOROCCO           |8                 |
+|Customer#000000037|INDIA             |1                 |
+|Customer#000000040|CANADA            |3                 |
+|Customer#000000041|IRAN              |1                 |
+|Customer#000000043|ROMANIA           |5                 |
+|Customer#000000044|MOZAMBIQUE        |7                 |
+|Customer#000000046|FRANCE            |1                 |
+|Customer#000000047|BRAZIL            |1                 |
+|Customer#000000049|IRAN              |2                 |
+|Customer#000000055|IRAN              |3                 |
+|Customer#000000061|PERU              |1                 |
+|Customer#000000062|GERMANY           |3                 |
+|Customer#000000064|CANADA            |8                 |
+|Customer#000000065|UNITED KINGDOM    |1                 |
+|Customer#000000067|INDONESIA         |2                 |
+|Customer#000000068|JAPAN             |1                 |
+|Customer#000000070|RUSSIA            |7                 |
+|Customer#000000073|ALGERIA           |6                 |
+|Customer#000000074|EGYPT             |3                 |
+|Customer#000000076|ALGERIA           |6                 |
+|Customer#000000079|MOROCCO           |1                 |
+|Customer#000000080|ALGERIA           |2                 |
+|Customer#000000082|CHINA             |2                 |
+|Customer#000000085|ETHIOPIA          |1                 |
+|Customer#000000086|ALGERIA           |4                 |
+|Customer#000000088|MOZAMBIQUE        |1                 |
+|Customer#000000091|INDIA             |3                 |
+|Customer#000000092|BRAZIL            |7                 |
+|Customer#000000094|INDONESIA         |6                 |
+|Customer#000000097|PERU              |2                 |
+|Customer#000000100|SAUDI ARABIA      |10                |
+|Customer#000000103|INDONESIA         |5                 |
+|Customer#000000106|ARGENTINA         |4                 |
+|Customer#000000107|MOROCCO           |1                 |
+|Customer#000000109|MOZAMBIQUE        |2                 |
+|Customer#000000112|ROMANIA           |2                 |
+rows: 72172, hash: 0x11f64c9c8941708
+Query time: 4.81273 seconds
+

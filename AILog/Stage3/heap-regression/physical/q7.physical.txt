@@ -1,0 +1,28 @@
+Query: 
+SELECT
+        ps.ps_partkey,
+        AVG (ps.ps_supplycost)
+FROM
+        part AS p
+        JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey
+        JOIN supplier AS s ON s.s_suppkey = ps.ps_suppkey
+        JOIN nation AS n ON s.s_nationkey = n.n_nationkey
+        JOIN region AS r ON n.n_regionkey = r.r_regionkey
+WHERE
+        (r.r_name = "AMERICA")
+GROUP BY
+        ps.ps_partkey
+
+    FOLDED TABLE SCAN part (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+        FOLDED TABLE SCAN partsupp (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+                FOLDED TABLE SCAN nation (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+                FOLDED TABLE SCAN region (heap file, not sorted) into the right input of the join, selection: == ([r_r_name], string[AMERICA]) (no table materialized)
+            SCAN JOIN left: nation (base table, folded scan) (not sorted), right: region (base table, folded scan) (not sorted), keys: ([n_n_regionkey] = [r_r_regionkey]), left selection: bool[true], right selection: == ([r_r_name], string[AMERICA]), final predicate: == ([n_n_regionkey], [r_r_regionkey]), pages: left 1, right 1, buffer 1024 -> tempTable20: 5 records, not sorted
+            FOLDED TABLE SCAN supplier (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+        SCAN JOIN left: tempTable20 (not sorted), right: supplier (base table, folded scan) (not sorted), keys: ([n_n_nationkey] = [s_s_nationkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([s_s_nationkey], [n_n_nationkey]), pages: left 1, right 12, buffer 1024 -> tempTable18: 2036 records, not sorted
+    SCAN JOIN left: partsupp (base table, folded scan) (not sorted), right: tempTable18 (not sorted), keys: ([ps_ps_suppkey] = [s_s_suppkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([s_s_suppkey], [ps_ps_suppkey]), pages: left 956, right 1, buffer 1024 -> tempTable17: 162880 records, not sorted
+SCAN JOIN left: part (base table, folded scan) (not sorted), right: tempTable17 (not sorted), keys: ([p_p_partkey] = [ps_ps_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([p_p_partkey], [ps_ps_partkey]), pages: left 212, right 23, buffer 1024 -> tempTable0: 162880 records, not sorted
+AGGREGATE (hash-based), 1 grouping attribute, 1 aggregate -> aggOut: 119448 groups
+PROJECT 2 expressions -> out: 119448 records
+
+rows: 119448, hash: 0xc1242232bbe1052d, time: 1.25015 seconds

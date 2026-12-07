@@ -1,0 +1,4 @@
+|p.p_partkey       |ps.ps_suppkey     |
+rows: 0, hash: 0x0
+Query time: 0.432073 seconds
+

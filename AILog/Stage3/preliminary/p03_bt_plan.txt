@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey > 1000) AND (p.p_partkey < 1010) AND (1005 < p.p_partkey)
+
+B+-TREE SCAN of part on p_p_partkey in [1005, 1010], predicate && (> ([p_p_partkey], int[1000]), && (< ([p_p_partkey], int[1010]), < (int[1005], [p_p_partkey]))) -> tempTable0: 4 records, not sorted
+PROJECT 1 expressions -> out: 4 records
+
+rows: 4, hash: 0x20000000000e00, time: 0.00129396 seconds

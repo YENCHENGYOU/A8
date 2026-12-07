@@ -1,0 +1,54 @@
+|c2.c_name         |p.p_name          |agg.sum_0         |
+|Customer#000000091|thistle brown deep|1                 |
+|Customer#000000295|burlywood aquamari|1                 |
+|Customer#000000434|orange cream sprin|1                 |
+|Customer#000000442|cream tan peru alm|1                 |
+|Customer#000000472|moccasin rose sadd|1                 |
+|Customer#000000586|cyan sky papaya mo|1                 |
+|Customer#000000638|khaki orange seash|1                 |
+|Customer#000000797|moccasin rose sadd|1                 |
+|Customer#000000851|salmon olive lace |1                 |
+|Customer#000000871|moccasin rose sadd|1                 |
+|Customer#000000913|deep antique burni|1                 |
+|Customer#000001076|metallic blanched |1                 |
+|Customer#000001216|black peach light |1                 |
+|Customer#000001247|khaki orange seash|1                 |
+|Customer#000001264|goldenrod saddle c|1                 |
+|Customer#000001265|forest lawn golden|1                 |
+|Customer#000001291|peach cornsilk blu|1                 |
+|Customer#000001352|cyan sky papaya mo|1                 |
+|Customer#000001420|smoke aquamarine t|1                 |
+|Customer#000001453|chiffon chartreuse|1                 |
+|Customer#000001468|frosted sandy grey|1                 |
+|Customer#000001562|aquamarine goldenr|1                 |
+|Customer#000001820|goldenrod saddle c|1                 |
+|Customer#000001852|blanched rosy fire|1                 |
+|Customer#000001999|burlywood peru hot|1                 |
+|Customer#000002086|red antique navajo|1                 |
+|Customer#000002144|yellow ivory blanc|1                 |
+|Customer#000002279|drab frosted linen|1                 |
+|Customer#000002308|rose papaya smoke |1                 |
+|Customer#000002315|maroon cornflower |1                 |
+|Customer#000002515|red bisque khaki f|1                 |
+|Customer#000002560|khaki orange seash|1                 |
+|Customer#000002774|chiffon chartreuse|1                 |
+|Customer#000003038|khaki orange seash|1                 |
+|Customer#000003248|red bisque khaki f|1                 |
+|Customer#000003355|honeydew pale brow|1                 |
+|Customer#000003550|black peach light |1                 |
+|Customer#000003650|misty lace goldenr|1                 |
+|Customer#000003671|frosted medium min|1                 |
+|Customer#000003854|peach cornsilk blu|1                 |
+|Customer#000003874|lemon saddle mediu|1                 |
+|Customer#000003889|lemon tomato antiq|1                 |
+|Customer#000004174|forest violet lave|1                 |
+|Customer#000004219|maroon cornflower |1                 |
+|Customer#000004327|deep antique burni|1                 |
+|Customer#000004328|cream purple pink |1                 |
+|Customer#000004390|floral thistle fro|1                 |
+|Customer#000004444|aquamarine goldenr|1                 |
+|Customer#000004471|peach midnight sie|1                 |
+|Customer#000004538|yellow ivory blanc|1                 |
+rows: 1581, hash: 0x9b1fe230e3b1a5da
+Query time: 3.41383 seconds
+

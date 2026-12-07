@@ -1,0 +1,8 @@
+Query: SELECT p.p_partkey, ps.ps_suppkey FROM part AS p JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey WHERE (p.p_partkey = 5) AND (p.p_partkey = 6)
+
+    B+-TREE SCAN of part on p_p_partkey in [6, 5] (empty range: the bounds contradict, the table was not read), predicate && (== ([p_p_partkey], int[5]), == ([p_p_partkey], int[6])) -> tempTable1: 0 records, not sorted
+    FOLDED TABLE SCAN partsupp (bplustree file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+SCAN JOIN left: tempTable1 (not sorted), right: partsupp (base table, folded scan) (not sorted), keys: ([p_p_partkey] = [ps_ps_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([p_p_partkey], [ps_ps_partkey]), pages: left 1, right 1905, buffer 1024 -> tempTable0: 0 records, not sorted
+PROJECT 2 expressions -> out: 0 records
+
+rows: 0, hash: 0x0, time: 0.321224 seconds

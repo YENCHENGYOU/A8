@@ -1,0 +1,8 @@
+|ps.ps_partkey     |ps.ps_suppkey     |
+|77                |78                |
+|77                |2578              |
+|77                |5078              |
+|77                |7578              |
+rows: 4, hash: 0xca30fc6138c4f69c
+Query time: 0.361825 seconds
+

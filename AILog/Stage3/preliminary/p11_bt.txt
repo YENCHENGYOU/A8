@@ -1,0 +1,5 @@
+|s.s_suppkey       |
+|10                |
+rows: 1, hash: 0x3fbdd550209df717
+Query time: 0.00127271 seconds
+

@@ -1,0 +1,21 @@
+Query: 
+SELECT
+        l.l_shipmode,
+        SUM (1)
+FROM
+        orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey
+WHERE
+        (o.o_orderstatus = "F")
+        AND (l.l_shipmode = "TRUCK" OR l.l_shipmode = "RAIL")
+        AND (l.l_commitdate < l.l_receiptdate)
+        AND (l.l_shipdate < l.l_commitdate)
+GROUP BY
+        l.l_shipmode
+
+    FOLDED TABLE SCAN lineitem (bplustree file, not sorted) into the left input of the join, selection: && (|| (== ([l_l_shipmode], string[TRUCK]), == ([l_l_shipmode], string[RAIL])), && (< ([l_l_commitdate], [l_l_receiptdate]), < ([l_l_shipdate], [l_l_commitdate]))) (no table materialized)
+    FOLDED TABLE SCAN orders (bplustree file, not sorted) into the right input of the join, selection: == ([o_o_orderstatus], string[F]) (no table materialized)
+SORT MERGE JOIN left: lineitem (base table, folded scan) (not sorted), right: orders (base table, folded scan) (not sorted), keys: ([l_l_orderkey] = [o_o_orderkey]), left selection: && (|| (== ([l_l_shipmode], string[TRUCK]), == ([l_l_shipmode], string[RAIL])), && (< ([l_l_commitdate], [l_l_receiptdate]), < ([l_l_shipdate], [l_l_commitdate]))), right selection: == ([o_o_orderstatus], string[F]), final predicate: == ([o_o_orderkey], [l_l_orderkey]), pages: left 13616, right 2169, buffer 1024 -> tempTable0: 99704 records, not sorted
+AGGREGATE (hash-based), 1 grouping attribute, 1 aggregate -> aggOut: 2 groups
+PROJECT 2 expressions -> out: 2 records
+
+rows: 2, hash: 0xd1fa019452122848, time: 6.97665 seconds

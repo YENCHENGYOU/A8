@@ -1,0 +1,8 @@
+|p.p_partkey       |
+|1006              |
+|1007              |
+|1008              |
+|1009              |
+rows: 4, hash: 0x20000000000e00
+Query time: 0.106503 seconds
+

@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (NOT p.p_partkey = 5) AND (p.p_partkey + 1 < 10)
+
+TABLE SCAN part (bplustree file, not sorted), selection: && (!(== ([p_p_partkey], int[5])), < (+ ([p_p_partkey], int[1]), int[10])) -> tempTable0: 7 records, not sorted
+PROJECT 1 expressions -> out: 7 records
+
+rows: 7, hash: 0x9b2ce000c5e8d6af, time: 0.127501 seconds

@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey > 199995) AND (p.p_partkey < 3000000000.0)
+
+B+-TREE SCAN of part on p_p_partkey in [199995, 2147483647], predicate && (> ([p_p_partkey], int[199995]), < ([p_p_partkey], double[3000000000.000000])) -> tempTable0: 5 records, not sorted
+PROJECT 1 expressions -> out: 5 records
+
+rows: 5, hash: 0x35571e1c72606da2, time: 0.00131292 seconds

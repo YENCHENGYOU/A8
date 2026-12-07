@@ -1,0 +1,5 @@
+|att.temp8         |agg.sum_0         |agg.sum_1         |agg.sum_2         |agg.sum_3         |agg.avg_4         |agg.avg_5         |agg.avg_6         |agg.sum_7         |
+|return flag was N |7826475           |11731187444.120041|11144649274.750301|11590849811.731108|25.487758         |38203.874855      |0.049994          |307068            |
+rows: 1, hash: 0xdfb44c597d176c62
+Query time: 2.39025 seconds
+

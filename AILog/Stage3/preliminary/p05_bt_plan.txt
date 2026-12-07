@@ -1,0 +1,6 @@
+Query: SELECT ps.ps_partkey, ps.ps_suppkey FROM partsupp AS ps WHERE (ps.ps_partkey = 77)
+
+B+-TREE SCAN of partsupp on ps_ps_partkey in [77, 77], predicate == ([ps_ps_partkey], int[77]) -> tempTable0: 4 records, not sorted
+PROJECT 2 expressions -> out: 4 records
+
+rows: 4, hash: 0xca30fc6138c4f69c, time: 0.00144202 seconds

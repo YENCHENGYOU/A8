@@ -1,0 +1,24 @@
+Query: 
+
+SELECT
+        p.p_name,
+        s.s_name,
+        ps.ps_supplycost
+FROM
+        part AS p
+        JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey
+        JOIN supplier AS s ON ps.ps_suppkey = s.s_suppkey
+WHERE
+        (p.p_partkey > 150000)
+        AND (p.p_partkey < 150010)
+        AND (ps.ps_partkey > 150000)
+        AND (ps.ps_partkey < 150010)
+
+        B+-TREE SCAN of part on p_p_partkey in [150000, 150010], predicate && (> ([p_p_partkey], int[150000]), < ([p_p_partkey], int[150010])) -> tempTable1: 9 records, not sorted
+        B+-TREE SCAN of partsupp on ps_ps_partkey in [150000, 150010], predicate && (> ([ps_ps_partkey], int[150000]), < ([ps_ps_partkey], int[150010])) -> tempTable3: 36 records, not sorted
+    SCAN JOIN left: tempTable1 (not sorted), right: tempTable3 (not sorted), keys: ([p_p_partkey] = [ps_ps_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([p_p_partkey], [ps_ps_partkey]), pages: left 1, right 1, buffer 1024 -> tempTable6: 36 records, not sorted
+    FOLDED TABLE SCAN supplier (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+SCAN JOIN left: tempTable6 (not sorted), right: supplier (base table, folded scan) (not sorted), keys: ([ps_ps_suppkey] = [s_s_suppkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([ps_ps_suppkey], [s_s_suppkey]), pages: left 1, right 12, buffer 1024 -> tempTable0: 36 records, not sorted
+PROJECT 3 expressions -> out: 36 records
+
+rows: 36, hash: 0x3d65202ffc290432, time: 0.0230327 seconds

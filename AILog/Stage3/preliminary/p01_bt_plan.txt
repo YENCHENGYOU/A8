@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey, p.p_name FROM part AS p WHERE (p.p_partkey = 100)
+
+B+-TREE SCAN of part on p_p_partkey in [100, 100], predicate == ([p_p_partkey], int[100]) -> tempTable0: 1 records, not sorted
+PROJECT 2 expressions -> out: 1 records
+
+rows: 1, hash: 0xe225d1ee557f21f7, time: 0.00125147 seconds

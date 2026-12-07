@@ -1,0 +1,5 @@
+|agg.sum_0         |
+|16316             |
+rows: 1, hash: 0x80b36a67de8c1f5f
+Query time: 0.56448 seconds
+

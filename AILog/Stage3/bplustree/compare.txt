@@ -1,0 +1,16 @@
+1 All.sql (1, '0x1bfc07baf975ce23') individual (1, '0x1bfc07baf975ce23') expected (1, '0x1bfc07baf975ce23') PASS
+2 All.sql (1057, '0xe89b3c9161b6c3d2') individual (1057, '0xe89b3c9161b6c3d2') expected (1057, '0xe89b3c9161b6c3d2') PASS
+3 All.sql (1, '0xb28021a22c0a3300') individual (1, '0xb28021a22c0a3300') expected (1, '0xb28021a22c0a3300') PASS
+4 All.sql (5, '0x7d24e0190de13daf') individual (5, '0x7d24e0190de13daf') expected (5, '0x7d24e0190de13daf') PASS
+5 All.sql (1, '0xdfb44c597d176c62') individual (1, '0xdfb44c597d176c62') expected (1, '0xdfb44c597d176c62') PASS
+6 All.sql (2, '0xd1fa019452122848') individual (2, '0xd1fa019452122848') expected (2, '0xd1fa019452122848') PASS
+7 All.sql (119448, '0xc1242232bbe1052d') individual (119448, '0xc1242232bbe1052d') expected (119448, '0xc1242232bbe1052d') PASS
+8 All.sql (2347, '0xc6a4c46e8572cae6') individual (2347, '0xc6a4c46e8572cae6') expected (2347, '0xc6a4c46e8572cae6') PASS
+9 All.sql (10000, '0xf29274a8d8074c40') individual (10000, '0xf29274a8d8074c40') expected (10000, '0xf29274a8d8074c40') PASS
+10 All.sql (155, '0x683dc2aaf44911aa') individual (155, '0x683dc2aaf44911aa') expected (155, '0x683dc2aaf44911aa') PASS
+11 All.sql (72172, '0x11f64c9c8941708') individual (72172, '0x11f64c9c8941708') expected (72172, '0x11f64c9c8941708') PASS
+12 All.sql (1581, '0x9b1fe230e3b1a5da') individual (1581, '0x9b1fe230e3b1a5da') expected (1581, '0x9b1fe230e3b1a5da') PASS
+13 All.sql (97, '0x7366492098b9c582') individual (97, '0x7366492098b9c582') expected (97, '0x7366492098b9c582') PASS
+14 All.sql (36, '0x3d65202ffc290432') individual (36, '0x3d65202ffc290432') expected (36, '0x3d65202ffc290432') PASS
+15 All.sql (6, '0x5941f94d6acb4fff') individual (6, '0x5941f94d6acb4fff') expected (6, '0x5941f94d6acb4fff') PASS
+passed 15 /15; All.sql results: 15

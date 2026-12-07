@@ -1,0 +1,8 @@
+Query: SELECT p.p_partkey, ps.ps_suppkey FROM part AS p JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey WHERE (p.p_partkey > 100) AND (p.p_partkey < 120) AND (ps.ps_partkey > 110)
+
+    B+-TREE SCAN of part on p_p_partkey in [100, 120], predicate && (> ([p_p_partkey], int[100]), < ([p_p_partkey], int[120])) -> tempTable1: 19 records, not sorted
+    B+-TREE SCAN of partsupp on ps_ps_partkey in [110, 2147483647], predicate > ([ps_ps_partkey], int[110]) -> tempTable2: 799560 records, not sorted
+SCAN JOIN left: tempTable1 (not sorted), right: tempTable2 (not sorted), keys: ([p_p_partkey] = [ps_ps_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([p_p_partkey], [ps_ps_partkey]), pages: left 1, right 86, buffer 1024 -> tempTable0: 36 records, not sorted
+PROJECT 2 expressions -> out: 36 records
+
+rows: 36, hash: 0x7d61298e49e6b712, time: 0.845762 seconds

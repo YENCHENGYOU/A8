@@ -1,0 +1,6 @@
+Query: SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey < 10.5) AND (p.p_partkey > 3.2)
+
+B+-TREE SCAN of part on p_p_partkey in [4, 10], predicate && (< ([p_p_partkey], double[10.500000]), > ([p_p_partkey], double[3.200000])) -> tempTable0: 7 records, not sorted
+PROJECT 1 expressions -> out: 7 records
+
+rows: 7, hash: 0x3fadd5502090e93e, time: 0.00135998 seconds

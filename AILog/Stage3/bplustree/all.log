@@ -1,0 +1,516 @@
+|l.l_comment       |
+|furiously ir      |
+rows: 1, hash: 0x1bfc07baf975ce23
+Query time: 0.43013 seconds
+
+|l.l_orderkey      |
+|4496290           |
+|4304194           |
+|5815014           |
+|5963142           |
+|5214406           |
+|5201828           |
+|5724611           |
+|4970021           |
+|5519494           |
+|4744262           |
+|5209669           |
+|5373765           |
+|4258724           |
+|4346629           |
+|4469959           |
+|5033318           |
+|4998182           |
+|5409250           |
+|5736611           |
+|5616256           |
+|5785763           |
+|5459239           |
+|5426979           |
+|5198084           |
+|90912             |
+|5182884           |
+|5047652           |
+|5587045           |
+|5242212           |
+|5441219           |
+|5378597           |
+|5146081           |
+|4760864           |
+|4642180           |
+|5726727           |
+|5940388           |
+|5848737           |
+|5782978           |
+|4889127           |
+|4512775           |
+|4688231           |
+|5906663           |
+|5500771           |
+|5676386           |
+|95075             |
+|5063012           |
+|5872871           |
+|5522693           |
+|547               |
+|5809957           |
+rows: 1057, hash: 0xe89b3c9161b6c3d2
+Query time: 5.75942 seconds
+
+|agg.sum_0         |agg.avg_1         |
+|292098            |3.620425          |
+rows: 1, hash: 0xb28021a22c0a3300
+Query time: 0.914441 seconds
+
+|agg.avg_2         |att.temp3         |
+|150068.606146     |priority: 3-MEDIUM|
+|150454.466436     |priority: 1-URGENT|
+|150724.811169     |priority: 2-HIGH  |
+|150129.831018     |priority: 4-NOT SP|
+|150611.604523     |priority: 5-LOW   |
+rows: 5, hash: 0x7d24e0190de13daf
+Query time: 0.822001 seconds
+
+|att.temp12        |agg.sum_4         |agg.sum_5         |agg.sum_6         |agg.sum_7         |agg.avg_8         |agg.avg_9         |agg.avg_10        |agg.sum_11        |
+|return flag was N |7826475           |11731187444.119844|11144649274.750021|11590849811.731150|25.487758         |38203.874855      |0.049994          |307068            |
+rows: 1, hash: 0xdfb44c597d176c62
+Query time: 0.440095 seconds
+
+|l.l_shipmode      |agg.sum_13        |
+|TRUCK             |49645             |
+|RAIL              |50059             |
+rows: 2, hash: 0xd1fa019452122848
+Query time: 6.16998 seconds
+
+|ps.ps_partkey     |agg.avg_14        |
+|199179            |606.775000        |
+|199180            |674.510000        |
+|199188            |732.850000        |
+|199190            |233.340000        |
+|199191            |294.650000        |
+|199192            |493.635000        |
+|199193            |884.360000        |
+|199194            |310.110000        |
+|199197            |341.250000        |
+|199200            |552.483333        |
+|199202            |829.760000        |
+|199203            |434.070000        |
+|199206            |659.755000        |
+|199207            |473.663333        |
+|199209            |619.795000        |
+|199210            |705.550000        |
+|199211            |858.410000        |
+|199212            |401.030000        |
+|199213            |77.055000         |
+|199214            |495.000000        |
+|199215            |117.030000        |
+|199217            |26.880000         |
+|199219            |335.910000        |
+|199220            |434.710000        |
+|199221            |264.940000        |
+|199222            |549.706667        |
+|199223            |419.420000        |
+|199224            |813.720000        |
+|199225            |84.250000         |
+|199226            |325.220000        |
+|199228            |814.600000        |
+|199230            |369.470000        |
+|199231            |146.110000        |
+|199232            |247.490000        |
+|199238            |622.130000        |
+|199239            |825.610000        |
+|199241            |782.760000        |
+|199242            |399.730000        |
+|199243            |816.700000        |
+|199244            |542.395000        |
+|199245            |619.590000        |
+|199250            |500.505000        |
+|199251            |434.690000        |
+|199253            |32.150000         |
+|199254            |963.210000        |
+|199255            |275.480000        |
+|199256            |807.980000        |
+|199259            |589.215000        |
+|199262            |521.420000        |
+|199265            |121.830000        |
+rows: 119448, hash: 0xc1242232bbe1052d
+Query time: 0.670523 seconds
+
+|n.n_name          |o.o_orderdate     |att.temp15        |
+|INDIA             |1998-07-07        |4283.330400       |
+|ALGERIA           |1998-04-25        |41351.982000      |
+|VIETNAM           |1998-05-26        |29052.364900      |
+|UNITED KINGDOM    |1998-07-15        |600.481000        |
+|PERU              |1998-07-19        |5889.102000       |
+|MOZAMBIQUE        |1998-04-21        |9269.172000       |
+|CANADA            |1998-05-30        |24792.433200      |
+|INDIA             |1998-06-16        |1672.394800       |
+|INDIA             |1998-07-17        |50049.933000      |
+|GERMANY           |1998-04-18        |55134.090000      |
+|BRAZIL            |1998-06-11        |66650.610400      |
+|MOROCCO           |1998-06-18        |75398.668800      |
+|CANADA            |1998-04-04        |15913.424800      |
+|MOZAMBIQUE        |1998-05-27        |31735.376400      |
+|MOZAMBIQUE        |1998-04-09        |2328.216000       |
+|JAPAN             |1998-06-17        |20777.395000      |
+|MOROCCO           |1998-06-09        |18368.160000      |
+|JORDAN            |1998-07-05        |15390.960000      |
+|JAPAN             |1998-07-01        |356.760000        |
+|CANADA            |1998-05-21        |14381.941000      |
+|JORDAN            |1998-06-03        |22514.833600      |
+|CANADA            |1998-06-04        |9443.007600       |
+|UNITED KINGDOM    |1998-05-13        |12604.606200      |
+|SAUDI ARABIA      |1998-05-17        |3664.473600       |
+|GERMANY           |1998-05-12        |4808.073600       |
+|SAUDI ARABIA      |1998-06-18        |16261.240500      |
+|JAPAN             |1998-06-16        |12532.540800      |
+|MOZAMBIQUE        |1998-04-29        |18733.350200      |
+|ARGENTINA         |1998-06-21        |46823.319000      |
+|ARGENTINA         |1998-06-01        |46707.977400      |
+|PERU              |1998-07-13        |37649.667600      |
+|RUSSIA            |1998-07-28        |2471.833800       |
+|RUSSIA            |1998-05-29        |38952.345000      |
+|JORDAN            |1998-03-27        |9849.280000       |
+|ARGENTINA         |1998-02-13        |11927.340000      |
+|CANADA            |1998-05-11        |32337.270000      |
+|INDONESIA         |1998-06-30        |59426.048000      |
+|INDIA             |1998-03-15        |30081.290000      |
+|FRANCE            |1998-07-12        |14830.246200      |
+|INDIA             |1998-03-10        |-50.011200        |
+|RUSSIA            |1998-06-24        |9578.646700       |
+|ARGENTINA         |1998-05-06        |42779.520000      |
+|CANADA            |1998-06-19        |10805.728000      |
+|GERMANY           |1998-06-09        |56604.290200      |
+|SAUDI ARABIA      |1998-06-24        |9854.460000       |
+|RUSSIA            |1998-06-01        |6395.877000       |
+|PERU              |1998-06-25        |2554.118400       |
+|INDONESIA         |1998-06-02        |11974.710000      |
+|INDONESIA         |1998-05-14        |22914.313200      |
+|JAPAN             |1998-05-19        |16489.968600      |
+rows: 2347, hash: 0xc6a4c46e8572cae6
+Query time: 1.74734 seconds
+
+|att.temp17        |n.n_name          |agg.sum_16        |
+|name: Supplier#000|UNITED KINGDOM    |71                |
+|name: Supplier#000|IRAQ              |101               |
+|name: Supplier#000|INDONESIA         |74                |
+|name: Supplier#000|EGYPT             |80                |
+|name: Supplier#000|EGYPT             |77                |
+|name: Supplier#000|ALGERIA           |102               |
+|name: Supplier#000|CHINA             |70                |
+|name: Supplier#000|PERU              |50                |
+|name: Supplier#000|IRAQ              |87                |
+|name: Supplier#000|IRAQ              |73                |
+|name: Supplier#000|FRANCE            |69                |
+|name: Supplier#000|INDONESIA         |95                |
+|name: Supplier#000|ARGENTINA         |89                |
+|name: Supplier#000|VIETNAM           |68                |
+|name: Supplier#000|CHINA             |70                |
+|name: Supplier#000|ARGENTINA         |64                |
+|name: Supplier#000|IRAN              |69                |
+|name: Supplier#000|ALGERIA           |76                |
+|name: Supplier#000|IRAN              |95                |
+|name: Supplier#000|IRAN              |65                |
+|name: Supplier#000|SAUDI ARABIA      |73                |
+|name: Supplier#000|VIETNAM           |92                |
+|name: Supplier#000|CHINA             |69                |
+|name: Supplier#000|VIETNAM           |55                |
+|name: Supplier#000|IRAQ              |87                |
+|name: Supplier#000|JAPAN             |79                |
+|name: Supplier#000|GERMANY           |76                |
+|name: Supplier#000|ARGENTINA         |73                |
+|name: Supplier#000|JORDAN            |81                |
+|name: Supplier#000|KENYA             |56                |
+|name: Supplier#000|UNITED STATES     |94                |
+|name: Supplier#000|IRAQ              |62                |
+|name: Supplier#000|ALGERIA           |70                |
+|name: Supplier#000|UNITED STATES     |58                |
+|name: Supplier#000|MOZAMBIQUE        |75                |
+|name: Supplier#000|MOZAMBIQUE        |72                |
+|name: Supplier#000|MOROCCO           |78                |
+|name: Supplier#000|INDIA             |80                |
+|name: Supplier#000|EGYPT             |73                |
+|name: Supplier#000|ARGENTINA         |56                |
+|name: Supplier#000|CANADA            |66                |
+|name: Supplier#000|IRAQ              |56                |
+|name: Supplier#000|BRAZIL            |65                |
+|name: Supplier#000|BRAZIL            |69                |
+|name: Supplier#000|FRANCE            |68                |
+|name: Supplier#000|MOZAMBIQUE        |74                |
+|name: Supplier#000|FRANCE            |75                |
+|name: Supplier#000|GERMANY           |74                |
+|name: Supplier#000|INDIA             |92                |
+|name: Supplier#000|PERU              |86                |
+rows: 10000, hash: 0xf29274a8d8074c40
+Query time: 28.0785 seconds
+
+|att.temp19        |agg.sum_18        |
+|date was 1995-04-1|60                |
+|date was 1995-01-1|270               |
+|date was 1995-02-2|145               |
+|date was 1995-02-2|155               |
+|date was 1995-05-1|5                 |
+|date was 1995-03-1|120               |
+|date was 1995-03-1|100               |
+|date was 1995-03-2|95                |
+|date was 1995-02-0|270               |
+|date was 1995-06-0|10                |
+|date was 1995-04-3|30                |
+|date was 1995-03-0|135               |
+|date was 1995-03-0|115               |
+|date was 1995-03-1|105               |
+|date was 1995-01-0|285               |
+|date was 1995-01-0|250               |
+|date was 1995-03-2|40                |
+|date was 1995-03-2|40                |
+|date was 1995-03-3|60                |
+|date was 1995-02-1|260               |
+|date was 1995-02-1|200               |
+|date was 1995-02-1|215               |
+|date was 1995-01-2|190               |
+|date was 1995-01-2|230               |
+|date was 1995-04-2|55                |
+|date was 1995-05-0|20                |
+|date was 1995-05-0|25                |
+|date was 1995-05-2|5                 |
+|date was 1995-04-0|55                |
+|date was 1995-04-0|65                |
+|date was 1995-01-1|270               |
+|date was 1995-01-1|200               |
+|date was 1995-03-0|185               |
+|date was 1995-03-0|115               |
+|date was 1995-03-0|120               |
+|date was 1995-02-1|260               |
+|date was 1995-02-2|195               |
+|date was 1995-02-2|150               |
+|date was 1995-03-1|130               |
+|date was 1995-03-1|95                |
+|date was 1995-01-3|290               |
+|date was 1995-02-0|265               |
+|date was 1995-04-1|45                |
+|date was 1995-04-1|50                |
+|date was 1995-04-2|20                |
+|date was 1995-04-2|20                |
+|date was 1995-02-1|360               |
+|date was 1995-02-1|220               |
+|date was 1995-01-2|250               |
+|date was 1995-01-2|225               |
+rows: 155, hash: 0x683dc2aaf44911aa
+Query time: 0.437693 seconds
+
+|c.c_name          |n.n_name          |agg.sum_20        |
+|Customer#000000004|EGYPT             |2                 |
+|Customer#000000007|CHINA             |6                 |
+|Customer#000000010|ETHIOPIA          |2                 |
+|Customer#000000011|UNITED KINGDOM    |4                 |
+|Customer#000000013|CANADA            |5                 |
+|Customer#000000016|IRAN              |3                 |
+|Customer#000000019|CHINA             |3                 |
+|Customer#000000022|CANADA            |5                 |
+|Customer#000000023|CANADA            |2                 |
+|Customer#000000025|JAPAN             |6                 |
+|Customer#000000026|RUSSIA            |4                 |
+|Customer#000000028|INDIA             |5                 |
+|Customer#000000029|ALGERIA           |4                 |
+|Customer#000000031|UNITED KINGDOM    |1                 |
+|Customer#000000034|MOROCCO           |8                 |
+|Customer#000000037|INDIA             |1                 |
+|Customer#000000040|CANADA            |3                 |
+|Customer#000000041|IRAN              |1                 |
+|Customer#000000043|ROMANIA           |5                 |
+|Customer#000000044|MOZAMBIQUE        |7                 |
+|Customer#000000046|FRANCE            |1                 |
+|Customer#000000047|BRAZIL            |1                 |
+|Customer#000000049|IRAN              |2                 |
+|Customer#000000055|IRAN              |3                 |
+|Customer#000000061|PERU              |1                 |
+|Customer#000000062|GERMANY           |3                 |
+|Customer#000000064|CANADA            |8                 |
+|Customer#000000065|UNITED KINGDOM    |1                 |
+|Customer#000000067|INDONESIA         |2                 |
+|Customer#000000068|JAPAN             |1                 |
+|Customer#000000070|RUSSIA            |7                 |
+|Customer#000000073|ALGERIA           |6                 |
+|Customer#000000074|EGYPT             |3                 |
+|Customer#000000076|ALGERIA           |6                 |
+|Customer#000000079|MOROCCO           |1                 |
+|Customer#000000080|ALGERIA           |2                 |
+|Customer#000000082|CHINA             |2                 |
+|Customer#000000085|ETHIOPIA          |1                 |
+|Customer#000000086|ALGERIA           |4                 |
+|Customer#000000088|MOZAMBIQUE        |1                 |
+|Customer#000000091|INDIA             |3                 |
+|Customer#000000092|BRAZIL            |7                 |
+|Customer#000000094|INDONESIA         |6                 |
+|Customer#000000097|PERU              |2                 |
+|Customer#000000100|SAUDI ARABIA      |10                |
+|Customer#000000103|INDONESIA         |5                 |
+|Customer#000000106|ARGENTINA         |4                 |
+|Customer#000000107|MOROCCO           |1                 |
+|Customer#000000109|MOZAMBIQUE        |2                 |
+|Customer#000000112|ROMANIA           |2                 |
+rows: 72172, hash: 0x11f64c9c8941708
+Query time: 11.6977 seconds
+
+|c2.c_name         |p.p_name          |agg.sum_21        |
+|Customer#000000091|thistle brown deep|1                 |
+|Customer#000000295|burlywood aquamari|1                 |
+|Customer#000000434|orange cream sprin|1                 |
+|Customer#000000442|cream tan peru alm|1                 |
+|Customer#000000472|moccasin rose sadd|1                 |
+|Customer#000000586|cyan sky papaya mo|1                 |
+|Customer#000000638|khaki orange seash|1                 |
+|Customer#000000797|moccasin rose sadd|1                 |
+|Customer#000000851|salmon olive lace |1                 |
+|Customer#000000871|moccasin rose sadd|1                 |
+|Customer#000000913|deep antique burni|1                 |
+|Customer#000001076|metallic blanched |1                 |
+|Customer#000001216|black peach light |1                 |
+|Customer#000001247|khaki orange seash|1                 |
+|Customer#000001264|goldenrod saddle c|1                 |
+|Customer#000001265|forest lawn golden|1                 |
+|Customer#000001291|peach cornsilk blu|1                 |
+|Customer#000001352|cyan sky papaya mo|1                 |
+|Customer#000001420|smoke aquamarine t|1                 |
+|Customer#000001453|chiffon chartreuse|1                 |
+|Customer#000001468|frosted sandy grey|1                 |
+|Customer#000001562|aquamarine goldenr|1                 |
+|Customer#000001820|goldenrod saddle c|1                 |
+|Customer#000001852|blanched rosy fire|1                 |
+|Customer#000001999|burlywood peru hot|1                 |
+|Customer#000002086|red antique navajo|1                 |
+|Customer#000002144|yellow ivory blanc|1                 |
+|Customer#000002279|drab frosted linen|1                 |
+|Customer#000002308|rose papaya smoke |1                 |
+|Customer#000002315|maroon cornflower |1                 |
+|Customer#000002515|red bisque khaki f|1                 |
+|Customer#000002560|khaki orange seash|1                 |
+|Customer#000002774|chiffon chartreuse|1                 |
+|Customer#000003038|khaki orange seash|1                 |
+|Customer#000003248|red bisque khaki f|1                 |
+|Customer#000003355|honeydew pale brow|1                 |
+|Customer#000003550|black peach light |1                 |
+|Customer#000003650|misty lace goldenr|1                 |
+|Customer#000003671|frosted medium min|1                 |
+|Customer#000003854|peach cornsilk blu|1                 |
+|Customer#000003874|lemon saddle mediu|1                 |
+|Customer#000003889|lemon tomato antiq|1                 |
+|Customer#000004174|forest violet lave|1                 |
+|Customer#000004219|maroon cornflower |1                 |
+|Customer#000004327|deep antique burni|1                 |
+|Customer#000004328|cream purple pink |1                 |
+|Customer#000004390|floral thistle fro|1                 |
+|Customer#000004444|aquamarine goldenr|1                 |
+|Customer#000004471|peach midnight sie|1                 |
+|Customer#000004538|yellow ivory blanc|1                 |
+rows: 1581, hash: 0x9b1fe230e3b1a5da
+Query time: 3.11577 seconds
+
+|o.o_orderkey      |o.o_totalprice    |c.c_name          |
+|5827460           |263454.950000     |Customer#000000148|
+|3485828           |296199.370000     |Customer#000003416|
+|2659622           |262031.970000     |Customer#000007642|
+|5063846           |252371.270000     |Customer#000008170|
+|2737920           |252208.730000     |Customer#000010516|
+|5416290           |250422.910000     |Customer#000012886|
+|1261700           |276023.590000     |Customer#000013888|
+|5618272           |271096.540000     |Customer#000016300|
+|5283361           |266372.600000     |Customer#000017029|
+|3226144           |307912.330000     |Customer#000017548|
+|1756612           |255914.440000     |Customer#000023614|
+|4717504           |256951.280000     |Customer#000024034|
+|1973767           |297776.170000     |Customer#000024634|
+|865474            |250721.450000     |Customer#000024731|
+|3943782           |331766.250000     |Customer#000024958|
+|1564194           |288588.740000     |Customer#000026779|
+|1952803           |321271.350000     |Customer#000028844|
+|3322310           |275135.980000     |Customer#000029126|
+|3525952           |250723.300000     |Customer#000029612|
+|3981926           |282793.870000     |Customer#000030011|
+|4714945           |275288.350000     |Customer#000034160|
+|2237637           |270602.540000     |Customer#000035026|
+|703652            |283135.640000     |Customer#000035230|
+|4486756           |291088.830000     |Customer#000039079|
+|4089093           |308203.870000     |Customer#000039443|
+|209927            |323406.540000     |Customer#000040667|
+|5950048           |299717.080000     |Customer#000042137|
+|4131974           |341404.020000     |Customer#000042169|
+|5282562           |254134.220000     |Customer#000042331|
+|244704            |268241.290000     |Customer#000048046|
+|2050119           |324171.370000     |Customer#000052234|
+|4388384           |261190.800000     |Customer#000053471|
+|3268800           |299685.200000     |Customer#000054847|
+|5061152           |386653.890000     |Customer#000055025|
+|4357698           |299442.070000     |Customer#000057826|
+|843173            |261408.310000     |Customer#000064361|
+|5111428           |262619.200000     |Customer#000064771|
+|4839143           |269602.500000     |Customer#000065336|
+|5701282           |314333.060000     |Customer#000066067|
+|5127136           |286443.380000     |Customer#000066487|
+|3985666           |251858.530000     |Customer#000067045|
+|4571942           |259516.000000     |Customer#000067277|
+|206785            |288267.330000     |Customer#000067675|
+|560736            |270925.530000     |Customer#000068018|
+|163297            |260304.180000     |Customer#000068602|
+|4588514           |278733.650000     |Customer#000068882|
+|3597984           |321272.370000     |Customer#000069466|
+|2001186           |289736.890000     |Customer#000070402|
+|3893667           |306110.390000     |Customer#000072719|
+|3380739           |334157.460000     |Customer#000073906|
+rows: 97, hash: 0x7366492098b9c582
+Query time: 0.0285979 seconds
+
+|p.p_name          |s.s_name          |ps.ps_supplycost  |
+|aquamarine cyan ch|Supplier#000000002|149.740000        |
+|rosy violet bisque|Supplier#000000003|359.640000        |
+|lace peru chocolat|Supplier#000000004|707.770000        |
+|tan dark frosted s|Supplier#000000005|165.890000        |
+|firebrick purple c|Supplier#000000006|423.620000        |
+|peru cyan tan plum|Supplier#000000007|625.510000        |
+|dark purple orchid|Supplier#000000008|275.880000        |
+|medium cream hot i|Supplier#000000009|950.590000        |
+|moccasin sandy bro|Supplier#000000010|512.200000        |
+|aquamarine cyan ch|Supplier#000002517|398.010000        |
+|rosy violet bisque|Supplier#000002518|783.890000        |
+|lace peru chocolat|Supplier#000002519|613.100000        |
+|tan dark frosted s|Supplier#000002520|218.880000        |
+|firebrick purple c|Supplier#000002521|19.200000         |
+|peru cyan tan plum|Supplier#000002522|689.030000        |
+|dark purple orchid|Supplier#000002523|561.810000        |
+|medium cream hot i|Supplier#000002524|696.320000        |
+|moccasin sandy bro|Supplier#000002525|305.320000        |
+|aquamarine cyan ch|Supplier#000005032|202.200000        |
+|rosy violet bisque|Supplier#000005033|142.170000        |
+|lace peru chocolat|Supplier#000005034|789.890000        |
+|tan dark frosted s|Supplier#000005035|553.130000        |
+|firebrick purple c|Supplier#000005036|255.460000        |
+|peru cyan tan plum|Supplier#000005037|224.290000        |
+|dark purple orchid|Supplier#000005038|42.060000         |
+|medium cream hot i|Supplier#000005039|970.040000        |
+|moccasin sandy bro|Supplier#000005040|824.820000        |
+|aquamarine cyan ch|Supplier#000007547|992.240000        |
+|rosy violet bisque|Supplier#000007548|117.660000        |
+|lace peru chocolat|Supplier#000007549|96.940000         |
+|tan dark frosted s|Supplier#000007550|879.190000        |
+|firebrick purple c|Supplier#000007551|77.890000         |
+|peru cyan tan plum|Supplier#000007552|698.960000        |
+|dark purple orchid|Supplier#000007553|829.470000        |
+|medium cream hot i|Supplier#000007554|958.900000        |
+|moccasin sandy bro|Supplier#000007555|771.810000        |
+rows: 36, hash: 0x3d65202ffc290432
+Query time: 0.201724 seconds
+
+|l.l_linenumber    |l.l_quantity      |p.p_name          |o.o_orderdate     |
+|1                 |24                |cyan chocolate cor|1994-01-19        |
+|6                 |4                 |maroon dodger sky |1994-01-19        |
+|4                 |12                |chartreuse dim oli|1994-01-19        |
+|5                 |25                |puff misty forest |1994-01-19        |
+|2                 |33                |green chocolate kh|1994-01-19        |
+|3                 |27                |burlywood blanched|1994-01-19        |
+rows: 6, hash: 0x5941f94d6acb4fff
+Query time: 6.35927 seconds
+
+
+real	1m7.296s
+user	0m53.304s
+sys	0m11.005s

@@ -1,0 +1,5 @@
+|p.p_partkey       |p.p_name          |
+|100               |light orange khaki|
+rows: 1, hash: 0xe225d1ee557f21f7
+Query time: 0.0921268 seconds
+

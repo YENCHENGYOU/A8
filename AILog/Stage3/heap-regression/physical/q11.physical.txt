@@ -1,0 +1,31 @@
+Query: 
+SELECT
+        c.c_name,
+        n.n_name,
+        SUM (1)
+FROM
+        orders AS o
+        JOIN lineitem AS l1 ON o.o_orderkey = l1.l_orderkey
+        JOIN lineitem AS l2 ON o.o_orderkey = l2.l_orderkey
+        JOIN customer AS c ON c.c_custkey = o.o_custkey
+        JOIN nation AS n ON n.n_nationkey = c.c_nationkey
+WHERE
+        (o.o_orderstatus = "F")
+        AND (l1.l_shipmode = "TRUCK")
+        AND (l2.l_shipmode = "RAIL")
+GROUP BY
+        n.n_name, c.c_name
+
+        FOLDED TABLE SCAN customer (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+        FOLDED TABLE SCAN nation (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+    SCAN JOIN left: customer (base table, folded scan) (not sorted), right: nation (base table, folded scan) (not sorted), keys: ([c_c_nationkey] = [n_n_nationkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([n_n_nationkey], [c_c_nationkey]), pages: left 205, right 1, buffer 1024 -> tempTable20: 150000 records, not sorted
+        FOLDED TABLE SCAN lineitem (heap file, not sorted) into the left input of the join, selection: == ([l1_l_shipmode], string[TRUCK]) (no table materialized)
+            FOLDED TABLE SCAN lineitem (heap file, not sorted) into the left input of the join, selection: == ([l2_l_shipmode], string[RAIL]) (no table materialized)
+            FOLDED TABLE SCAN orders (heap file, not sorted) into the right input of the join, selection: == ([o_o_orderstatus], string[F]) (no table materialized)
+        SORT MERGE JOIN left: lineitem (base table, folded scan) (not sorted), right: orders (base table, folded scan) (not sorted), keys: ([l2_l_orderkey] = [o_o_orderkey]), left selection: == ([l2_l_shipmode], string[RAIL]), right selection: == ([o_o_orderstatus], string[F]), final predicate: == ([o_o_orderkey], [l2_l_orderkey]), pages: left 7367, right 1465, buffer 1024 -> tempTable9: 413939 records, sorted on o_o_orderkey
+    SCAN JOIN left: lineitem (base table, folded scan) (not sorted), right: tempTable9 (sorted on o_o_orderkey), keys: ([l1_l_orderkey] = [o_o_orderkey]), left selection: == ([l1_l_shipmode], string[TRUCK]), right selection: bool[true], final predicate: == ([o_o_orderkey], [l1_l_orderkey]), pages: left 7367, right 45, buffer 1024 -> tempTable15: 235372 records, not sorted
+SCAN JOIN left: tempTable20 (not sorted), right: tempTable15 (not sorted), keys: ([c_c_custkey] = [o_o_custkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([c_c_custkey], [o_o_custkey]), pages: left 45, right 15, buffer 1024 -> tempTable0: 235372 records, not sorted
+AGGREGATE (hash-based), 2 grouping attributes, 1 aggregate -> aggOut: 72172 groups
+PROJECT 3 expressions -> out: 72172 records
+
+rows: 72172, hash: 0x11f64c9c8941708, time: 10.5518 seconds

@@ -1,0 +1,17 @@
+p01|SELECT p.p_partkey, p.p_name FROM part AS p WHERE (p.p_partkey = 100);
+p02|SELECT p.p_partkey FROM part AS p WHERE (100 > p.p_partkey);
+p03|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey > 1000) AND (p.p_partkey < 1010) AND (1005 < p.p_partkey);
+p04|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey = 5) AND (p.p_partkey = 6);
+p05|SELECT ps.ps_partkey, ps.ps_suppkey FROM partsupp AS ps WHERE (ps.ps_partkey = 77);
+p06|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey < 10 OR p.p_partkey > 199990);
+p07|SELECT p.p_partkey FROM part AS p WHERE (NOT p.p_partkey = 5) AND (p.p_partkey + 1 < 10);
+p08|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey = p.p_size);
+p09|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey < 10.5) AND (p.p_partkey > 3.2);
+p10|SELECT c.c_custkey, c.c_acctbal FROM customer AS c WHERE (c.c_acctbal > 9990.0) AND (c.c_acctbal < 9995.5);
+p11|SELECT s.s_suppkey FROM supplier AS s WHERE (s.s_name = "Supplier#000000010");
+p12|SELECT s.s_suppkey FROM supplier AS s WHERE (s.s_name > "Supplier#000009990");
+p13|SELECT p.p_partkey, ps.ps_suppkey FROM part AS p JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey WHERE (p.p_partkey > 100) AND (p.p_partkey < 120) AND (ps.ps_partkey > 110);
+p14|SELECT p.p_partkey, ps.ps_suppkey FROM part AS p JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey WHERE (p.p_partkey = 5) AND (p.p_partkey = 6);
+p15|SELECT SUM (1) FROM part AS p JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey WHERE (p.p_size = 7);
+p16|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey = 2.5);
+p17|SELECT p.p_partkey FROM part AS p WHERE (p.p_partkey > 199995) AND (p.p_partkey < 3000000000.0);

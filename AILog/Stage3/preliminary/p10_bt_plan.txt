@@ -1,0 +1,6 @@
+Query: SELECT c.c_custkey, c.c_acctbal FROM customer AS c WHERE (c.c_acctbal > 9990.0) AND (c.c_acctbal < 9995.5)
+
+B+-TREE SCAN of customer on c_c_acctbal in [9990.000000, 9995.500000], predicate && (> ([c_c_acctbal], double[9990.000000]), < ([c_c_acctbal], double[9995.500000])) -> tempTable0: 83 records, not sorted
+PROJECT 2 expressions -> out: 83 records
+
+rows: 83, hash: 0xf21fac1a9046c4cd, time: 0.00197764 seconds

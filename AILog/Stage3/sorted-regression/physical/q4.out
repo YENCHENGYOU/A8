@@ -1,0 +1,9 @@
+|agg.avg_0         |att.temp1         |
+|150611.604523     |priority: 5-LOW   |
+|150129.831018     |priority: 4-NOT SP|
+|150068.606146     |priority: 3-MEDIUM|
+|150724.811169     |priority: 2-HIGH  |
+|150454.466436     |priority: 1-URGENT|
+rows: 5, hash: 0x7d24e0190de13daf
+Query time: 1.25718 seconds
+

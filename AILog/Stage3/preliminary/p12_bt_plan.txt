@@ -1,0 +1,6 @@
+Query: SELECT s.s_suppkey FROM supplier AS s WHERE (s.s_name > "Supplier#000009990")
+
+B+-TREE SCAN of supplier on s_s_name in [Supplier#000009990, ~~~~~~~~~], predicate > ([s_s_name], string[Supplier#000009990]) -> tempTable0: 10 records, not sorted
+PROJECT 1 expressions -> out: 10 records
+
+rows: 10, hash: 0x9f6d5017cd48f87b, time: 0.00134054 seconds

@@ -1,0 +1,9 @@
+Query: SELECT SUM (1) FROM part AS p JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey WHERE (p.p_size = 7)
+
+    FOLDED TABLE SCAN part (bplustree file, not sorted) into the left input of the join, selection: == ([p_p_size], int[7]) (no table materialized)
+    FOLDED TABLE SCAN partsupp (bplustree file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+SCAN JOIN left: part (base table, folded scan) (not sorted), right: partsupp (base table, folded scan) (not sorted), keys: ([p_p_partkey] = [ps_ps_partkey]), left selection: == ([p_p_size], int[7]), right selection: bool[true], final predicate: == ([p_p_partkey], [ps_ps_partkey]), pages: left 423, right 1905, buffer 1024 -> tempTable0: 16316 records, not sorted
+AGGREGATE (hash-based), 0 grouping attributes, 1 aggregate -> aggOut: 1 groups
+PROJECT 1 expressions -> out: 1 records
+
+rows: 1, hash: 0x80b36a67de8c1f5f, time: 0.56448 seconds

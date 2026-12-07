@@ -1,0 +1,33 @@
+Query: 
+SELECT
+        "name: " + s.s_name,
+        n.n_name,
+        SUM (1)
+FROM
+        supplier AS s
+        JOIN lineitem AS l1 ON s.s_suppkey = l1.l_suppkey
+        JOIN orders AS o ON o.o_orderkey = l1.l_orderkey
+        JOIN lineitem AS l2 ON l2.l_orderkey = l1.l_orderkey
+        JOIN nation AS n ON s.s_nationkey = n.n_nationkey
+WHERE
+        (l2.l_shipinstruct = "TAKE BACK RETURN")
+        AND (o.o_orderstatus = "F")
+        AND (l1.l_receiptdate > l1.l_commitdate)
+        AND (o.o_orderpriority < "2-HIGH" OR o.o_orderpriority = "2-HIGH")
+        AND (NOT l2.l_suppkey = l1.l_suppkey)
+GROUP BY
+        s.s_name, n.n_name
+
+    FOLDED TABLE SCAN lineitem (bplustree file, not sorted) into the left input of the join, selection: == ([l2_l_shipinstruct], string[TAKE BACK RETURN]) (no table materialized)
+            FOLDED TABLE SCAN lineitem (bplustree file, not sorted) into the left input of the join, selection: > ([l1_l_receiptdate], [l1_l_commitdate]) (no table materialized)
+            FOLDED TABLE SCAN orders (bplustree file, not sorted) into the right input of the join, selection: && (== ([o_o_orderstatus], string[F]), || (< ([o_o_orderpriority], string[2-HIGH]), == ([o_o_orderpriority], string[2-HIGH]))) (no table materialized)
+        SORT MERGE JOIN left: lineitem (base table, folded scan) (not sorted), right: orders (base table, folded scan) (not sorted), keys: ([l1_l_orderkey] = [o_o_orderkey]), left selection: > ([l1_l_receiptdate], [l1_l_commitdate]), right selection: && (== ([o_o_orderstatus], string[F]), || (< ([o_o_orderpriority], string[2-HIGH]), == ([o_o_orderpriority], string[2-HIGH]))), final predicate: == ([o_o_orderkey], [l1_l_orderkey]), pages: left 13616, right 2169, buffer 1024 -> tempTable20: 733508 records, sorted on l1_l_orderkey
+            FOLDED TABLE SCAN nation (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+            FOLDED TABLE SCAN supplier (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+        SCAN JOIN left: nation (base table, folded scan) (not sorted), right: supplier (base table, folded scan) (not sorted), keys: ([n_n_nationkey] = [s_s_nationkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([s_s_nationkey], [n_n_nationkey]), pages: left 1, right 12, buffer 1024 -> tempTable9: 10000 records, not sorted
+    SCAN JOIN left: tempTable20 (sorted on l1_l_orderkey), right: tempTable9 (not sorted), keys: ([l1_l_suppkey] = [s_s_suppkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([s_s_suppkey], [l1_l_suppkey]), pages: left 79, right 3, buffer 1024 -> tempTable17: 733508 records, not sorted
+SCAN JOIN left: lineitem (base table, folded scan) (not sorted), right: tempTable17 (not sorted), keys: ([l2_l_orderkey] = [l1_l_orderkey]), left selection: == ([l2_l_shipinstruct], string[TAKE BACK RETURN]), right selection: bool[true], final predicate: && (== ([l2_l_orderkey], [l1_l_orderkey]), !(== ([l2_l_suppkey], [l1_l_suppkey]))), pages: left 13616, right 253, buffer 1024 -> tempTable0: 732715 records, not sorted
+AGGREGATE (hash-based), 2 grouping attributes, 1 aggregate -> aggOut: 10000 groups
+PROJECT 3 expressions -> out: 10000 records
+
+rows: 10000, hash: 0xf29274a8d8074c40, time: 29.1038 seconds
