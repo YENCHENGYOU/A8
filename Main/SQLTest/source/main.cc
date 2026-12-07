@@ -184,12 +184,59 @@ int main (int numArgs, char **args) {
 
 					} else {
 
-						// a sorted file (Stage 2).  TODO: the records in the text file are in no
-						// particular order, and the table has to end up sorted on
-						// table->getSortAtt ().  See Sorting.h for the TPMMS from A5, and
-						// runSizeFor () above.  res must end up holding the distinct value counts
-						// and the tuple count, as loadFromTextFile () returns them
-						cout << "Loading a sorted table is not implemented yet.\n";
+						// a sorted file (Stage 2).  The text file is loaded into a temporary heap
+						// staging table, which is then sorted (TPMMS, Sorting.h) into the empty
+						// target.  Loading is only supported into a target with no records: the
+						// sort appends, so a nonempty target would no longer be sorted.  When the
+						// load is rejected, nothing is created or changed, and the catalog
+						// statistics are not updated (break leaves this statement, as the other
+						// errors above do)
+
+						// does the target contain any records?
+						bool targetHasRecords;
+						{
+							MyDB_RecordIteratorAltPtr check = target->getIteratorAlt ();
+							targetHasRecords = check->advance ();
+						}
+						if (targetHasRecords) {
+							cout << "Error: table " << tokens[1] << " is a sorted table that already contains "
+								<< "records.  Loading into a nonempty sorted table is not supported; the "
+								<< "table was not changed.\n";
+							break;
+						}
+
+						// can the text file be read?
+						if (!ifstream (tokens[3]).is_open ()) {
+							cout << "Error: could not open " << tokens[3] << "; table " << tokens[1]
+								<< " was not changed.\n";
+							break;
+						}
+
+						// a staging table name (and file) that no table in the catalog uses and
+						// no existing file has
+						string stagingName = tokens[1] + "_sortstage";
+						auto stagingLoc = [&tableDir] (const string &n) { return tableDir + "/" + n + ".bin"; };
+						for (int i = 1; allTables.count (stagingName) > 0 || allTableReaderWriters.count (stagingName) > 0 ||
+							ifstream (stagingLoc (stagingName)).good (); i++)
+							stagingName = tokens[1] + "_sortstage_" + to_string (i);
+						MyDB_TablePtr stagingTable = make_shared <MyDB_Table> (stagingName, stagingLoc (stagingName),
+							table->getSchema ());
+
+						{
+							// load the text file into the staging table, keeping its statistics
+							MyDB_TableReaderWriterPtr staging = make_shared <MyDB_TableReaderWriter> (stagingTable, myMgr);
+							res = staging->loadFromTextFile (tokens[3]);
+
+							// sort it, ascending on the sort attribute, into the target
+							MyDB_RecordPtr lhs = staging->getEmptyRecord ();
+							MyDB_RecordPtr rhs = staging->getEmptyRecord ();
+							function <bool ()> comparator = buildRecordComparator (lhs, rhs, "[" + table->getSortAtt () + "]");
+							sort (runSizeFor (myMgr), *staging, *target, comparator, lhs, rhs);
+						}
+
+						// the records, comparator and staging reader-writer are gone; delete the
+						// staging table and its file
+						myMgr->killTable (stagingTable);
 					}
 
 					// and record the various counts

@@ -1,0 +1,9 @@
+|n.n_name          |agg.sum_0         |
+|PERU              |5582742.500000    |
+|CANADA            |5569645.580000    |
+|ARGENTINA         |5487142.420000    |
+|BRAZIL            |5378771.620000    |
+|UNITED STATES     |5372435.230000    |
+rows: 5, hash: 0xf2585a29aa9c9584
+Query time: 0.0914869 seconds
+

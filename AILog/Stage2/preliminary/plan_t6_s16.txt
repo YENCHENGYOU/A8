@@ -1,0 +1,9 @@
+Query: SELECT c1.c_nationkey, SUM (1) FROM customer AS c1 JOIN customer AS c2 ON c1.c_nationkey = c2.c_nationkey WHERE (c2.c_acctbal > 9990.0) AND (c1.c_mktsegment = "AUTOMOBILE") GROUP BY c1.c_nationkey
+
+    FOLDED TABLE SCAN customer (sorted file, sorted on c1_c_nationkey) into the left input of the join, selection: == ([c1_c_mktsegment], string[AUTOMOBILE]) (no table materialized)
+    FOLDED TABLE SCAN customer (sorted file, sorted on c2_c_nationkey) into the right input of the join, selection: > ([c2_c_acctbal], double[9990.000000]) (no table materialized)
+MERGE JOIN (both inputs already sorted) left: customer (base table, folded scan) (sorted on c1_c_nationkey), right: customer (base table, folded scan) (sorted on c2_c_nationkey), merge equality: ([c1_c_nationkey] = [c2_c_nationkey]), left selection: == ([c1_c_mktsegment], string[AUTOMOBILE]), right selection: > ([c2_c_acctbal], double[9990.000000]), final predicate: == ([c1_c_nationkey], [c2_c_nationkey]), pages: left 205, right 205, buffer 16 -> tempTable0: 185793 records, sorted on c1_c_nationkey
+AGGREGATE (hash-based), 1 grouping attribute, 1 aggregate -> aggOut: 25 groups
+PROJECT 2 expressions -> out: 25 records
+
+rows: 25, hash: 0x5d7c0b706e9990d4, time: 0.313307 seconds

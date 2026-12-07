@@ -1,0 +1,21 @@
+Query: 
+SELECT
+        l.l_linenumber,
+        l.l_quantity,
+        p.p_name,
+        o.o_orderdate
+FROM
+        lineitem AS l
+        JOIN part AS p ON l.l_partkey = p.p_partkey
+        JOIN orders AS o ON l.l_orderkey = o.o_orderkey
+WHERE
+        (l.l_orderkey = 1234567)
+
+        FOLDED TABLE SCAN lineitem (sorted file, sorted on l_l_orderkey) into the left input of the join, selection: == ([l_l_orderkey], int[1234567]) (no table materialized)
+        FOLDED TABLE SCAN orders (sorted file, sorted on o_o_orderkey) into the right input of the join, selection: bool[true] (no table materialized)
+    MERGE JOIN (both inputs already sorted) left: lineitem (base table, folded scan) (sorted on l_l_orderkey), right: orders (base table, folded scan) (sorted on o_o_orderkey), merge equality: ([l_l_orderkey] = [o_o_orderkey]), left selection: == ([l_l_orderkey], int[1234567]), right selection: bool[true], final predicate: == ([l_l_orderkey], [o_o_orderkey]), pages: left 7367, right 1465, buffer 1024 -> tempTable6: 6 records, not sorted
+    FOLDED TABLE SCAN part (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+SCAN JOIN left: tempTable6 (not sorted), right: part (base table, folded scan) (not sorted), keys: ([l_l_partkey] = [p_p_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([l_l_partkey], [p_p_partkey]), pages: left 1, right 212, buffer 1024 -> tempTable0: 6 records, not sorted
+PROJECT 4 expressions -> out: 6 records
+
+rows: 6, hash: 0x5941f94d6acb4fff, time: 1.46467 seconds

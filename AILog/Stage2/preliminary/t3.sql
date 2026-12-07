@@ -1,0 +1,1 @@
+SELECT n.n_name, SUM (1) FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey JOIN supplier AS s ON s.s_nationkey = c.c_nationkey WHERE (s.s_acctbal > 9950.0) AND (c.c_acctbal < 0.0) GROUP BY n.n_name;

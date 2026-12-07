@@ -1,0 +1,9 @@
+Query: SELECT SUM (1) FROM customer AS c JOIN supplier AS s ON c.c_nationkey = s.s_nationkey WHERE (s.s_acctbal > 100000.0)
+
+    FOLDED TABLE SCAN customer (sorted file, sorted on c_c_nationkey) into the left input of the join, selection: bool[true] (no table materialized)
+    FOLDED TABLE SCAN supplier (sorted file, sorted on s_s_nationkey) into the right input of the join, selection: > ([s_s_acctbal], double[100000.000000]) (no table materialized)
+MERGE JOIN (both inputs already sorted) left: customer (base table, folded scan) (sorted on c_c_nationkey), right: supplier (base table, folded scan) (sorted on s_s_nationkey), merge equality: ([c_c_nationkey] = [s_s_nationkey]), left selection: bool[true], right selection: > ([s_s_acctbal], double[100000.000000]), final predicate: == ([c_c_nationkey], [s_s_nationkey]), pages: left 205, right 12, buffer 1024 -> tempTable0: 0 records, not sorted
+AGGREGATE (hash-based), 0 grouping attributes, 1 aggregate -> aggOut: 0 groups
+PROJECT 1 expressions -> out: 0 records
+
+rows: 0, hash: 0x0, time: 0.00557574 seconds

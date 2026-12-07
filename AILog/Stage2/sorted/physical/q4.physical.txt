@@ -1,0 +1,16 @@
+Query: 
+SELECT
+        AVG (o.o_totalprice),
+        "priority: " + o.o_orderpriority
+FROM
+        orders AS o
+WHERE
+        (o.o_orderstatus = "F")
+GROUP BY
+        o.o_orderpriority
+
+TABLE SCAN orders (sorted file, sorted on o_o_orderkey), selection: == ([o_o_orderstatus], string[F]) -> tempTable0: 729413 records, not sorted
+AGGREGATE (hash-based), 1 grouping attribute, 1 aggregate -> aggOut: 5 groups
+PROJECT 2 expressions -> out: 5 records
+
+rows: 5, hash: 0x7d24e0190de13daf, time: 0.907154 seconds

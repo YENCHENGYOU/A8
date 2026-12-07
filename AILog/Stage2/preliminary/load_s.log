@@ -1,0 +1,24 @@
+Added table customer
+
+Added table nation
+
+Added table region
+
+Added table supplier
+
+OK, loading customer from text file, sorting on c_nationkey.
+Loaded 150000 records.
+Load time: 1.29347 seconds
+
+OK, loading nation from text file, sorting on n_nationkey.
+Loaded 25 records.
+Load time: 0.000453229 seconds
+
+OK, loading region from text file.
+Loaded 5 records.
+Load time: 0.000148011 seconds
+
+OK, loading supplier from text file, sorting on s_nationkey.
+Loaded 10000 records.
+Load time: 0.05405 seconds
+

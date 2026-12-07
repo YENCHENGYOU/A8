@@ -1,0 +1,36 @@
+OK, loading customer from text file.
+Loaded 150000 records.
+Load time: 0.532484 seconds
+
+OK, loading lineitem from text file, sorting on l_orderkey.
+Loaded 6001215 records.
+Load time: 47.3853 seconds
+
+OK, loading nation from text file.
+Loaded 25 records.
+Load time: 0.00134051 seconds
+
+OK, loading orders from text file, sorting on o_orderkey.
+Loaded 1500000 records.
+Load time: 9.2882 seconds
+
+OK, loading part from text file.
+Loaded 200000 records.
+Load time: 0.434194 seconds
+
+OK, loading partsupp from text file.
+Loaded 800000 records.
+Load time: 1.4871 seconds
+
+OK, loading region from text file.
+Loaded 5 records.
+Load time: 0.000523814 seconds
+
+OK, loading supplier from text file.
+Loaded 10000 records.
+Load time: 0.0316592 seconds
+
+
+real	1m3.177s
+user	0m51.917s
+sys	0m6.352s

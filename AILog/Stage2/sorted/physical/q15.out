@@ -1,0 +1,10 @@
+|l.l_linenumber    |l.l_quantity      |p.p_name          |o.o_orderdate     |
+|1                 |24                |cyan chocolate cor|1994-01-19        |
+|6                 |4                 |maroon dodger sky |1994-01-19        |
+|4                 |12                |chartreuse dim oli|1994-01-19        |
+|5                 |25                |puff misty forest |1994-01-19        |
+|2                 |33                |green chocolate kh|1994-01-19        |
+|3                 |27                |burlywood blanched|1994-01-19        |
+rows: 6, hash: 0x5941f94d6acb4fff
+Query time: 1.46467 seconds
+

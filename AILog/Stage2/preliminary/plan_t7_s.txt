@@ -1,0 +1,6 @@
+Query: SELECT c.c_custkey, c.c_nationkey FROM customer AS c WHERE (c.c_acctbal > 9998.0)
+
+TABLE SCAN customer (sorted file, sorted on c_c_nationkey), selection: > ([c_c_acctbal], double[9998.000000]) -> tempTable0: 33 records, sorted on c_c_nationkey
+PROJECT 2 expressions -> out: 33 records
+
+rows: 33, hash: 0x4d41c46cc70d8551, time: 0.0731732 seconds

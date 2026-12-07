@@ -1,0 +1,17 @@
+| Q | S1 All | Reg All | Sorted All | S1 ind | Reg ind | Sorted ind | heap joins | sorted joins |
+| 1 | 1.797 | 1.885 | 1.843 | 1.708 | 1.764 | 1.754 | table scan only | table scan only |
+| 2 | 1.575 | 1.654 | 1.629 | 2.222 | 2.210 | 2.112 | table scan only | table scan only |
+| 3 | 0.419 | 0.449 | 0.428 | 0.962 | 0.901 | 0.563 | table scan only | table scan only |
+| 4 | 0.617 | 0.603 | 0.588 | 1.329 | 1.181 | 0.907 | table scan only | table scan only |
+| 5 | 1.649 | 1.583 | 1.496 | 2.484 | 2.571 | 2.465 | table scan only | table scan only |
+| 6 | 5.351 | 6.619 | 1.931 | 6.199 | 6.178 | 3.093 | 1 sort-merge | 1 merge |
+| 7 | 0.552 | 0.586 | 0.557 | 1.200 | 1.320 | 1.384 | 4 scan | 4 scan |
+| 8 | 6.509 | 6.916 | 6.222 | 7.430 | 7.285 | 7.197 | 1 sort-merge, 4 scan | 1 sort-merge, 4 scan |
+| 9 | 25.436 | 29.419 | 8.360 | 26.252 | 26.785 | 6.237 | 1 sort-merge, 3 scan | 1 merge, 3 scan |
+| 10 | 0.421 | 0.421 | 0.406 | 0.599 | 1.025 | 0.529 | 5 scan | 5 scan |
+| 11 | 10.003 | 10.354 | 9.513 | 10.984 | 10.857 | 5.382 | 1 sort-merge, 3 scan | 2 merge, 2 scan |
+| 12 | 2.841 | 2.531 | 2.441 | 3.491 | 3.509 | 3.360 | 6 scan | 6 scan |
+| 13 | 0.401 | 0.268 | 0.265 | 0.787 | 0.758 | 0.790 | 1 scan | 1 scan |
+| 14 | 0.243 | 0.165 | 0.165 | 0.457 | 0.474 | 0.461 | 2 scan | 2 scan |
+| 15 | 6.041 | 5.552 | 0.976 | 6.390 | 6.363 | 1.465 | 1 sort-merge, 1 scan | 1 merge, 1 scan |
+sums All: 63.86 69.01 36.82 ind: 72.49 73.18 37.7

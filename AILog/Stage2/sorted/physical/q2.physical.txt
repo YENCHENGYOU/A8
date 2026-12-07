@@ -1,0 +1,14 @@
+Query: 
+SELECT
+        l.l_orderkey
+FROM
+        lineitem AS l
+WHERE
+        (l.l_shipinstruct = "TAKE BACK RETURN") AND
+        (l.l_extendedprice / l.l_quantity > 1759.6) AND
+        (l.l_extendedprice / l.l_quantity < 1759.8)
+
+TABLE SCAN lineitem (sorted file, sorted on l_l_orderkey), selection: && (== ([l_l_shipinstruct], string[TAKE BACK RETURN]), && (> (/ ([l_l_extendedprice], [l_l_quantity]), double[1759.600000]), < (/ ([l_l_extendedprice], [l_l_quantity]), double[1759.800000]))) -> tempTable0: 1057 records, sorted on l_l_orderkey
+PROJECT 1 expressions -> out: 1057 records
+
+rows: 1057, hash: 0xe89b3c9161b6c3d2, time: 2.11209 seconds

@@ -29,6 +29,16 @@
 //    a SortMergeJoin on the first type-compatible equality key, or, if there is no such key,
 //    a BlockNestedLoopJoin
 //  * one line per physical operation is written to the plan (physical.txt)
+//
+// Stage 2 additions (sorted tables):
+//  * every executed op records the known physical order of its output with setSortAtt on the
+//    output table ("none" if no order is guaranteed).  A base table is sorted on getSortAtt ()
+//    only if its file type is "sorted"; heap and B+-tree tables are not sorted
+//  * a join is a MergeJoin if an equality's two operands are plain attributes equal to the
+//    known sort attributes of the left and right inputs (the first such equality); otherwise
+//    the Stage 1 rule applies
+//  * MergeJoin / SortMergeJoin outputs are sorted on the merge key (left attribute if it is in
+//    the output, else the right one); ScanJoin and BlockNestedLoopJoin outputs are not sorted
 
 // ---------------------------------------------------------------------------------------------
 // helpers
@@ -110,6 +120,30 @@ MyDB_TableReaderWriterPtr openAliasedBase (ExecContext &ctx, MyDB_TablePtr input
 	return make_shared <MyDB_TableReaderWriter> (inputSpec, ctx.bufferMgr);
 }
 
+// a sort attribute as a known order: "none" for none or empty
+string normalizeOrder (const string &att) {
+	return (att == "" || att == "none") ? "none" : att;
+}
+
+// the guaranteed physical order of a (possibly aliased) base table: its sort attribute if it is
+// a sorted file; a heap file or a B+-tree has none
+string baseOrder (MyDB_TablePtr table) {
+	if (table->getFileType () != "sorted")
+		return "none";
+	return normalizeOrder (table->getSortAtt ());
+}
+
+// an order is kept in an output only if that exact attribute is in the output schema
+string orderIfKept (const string &order, MyDB_SchemaPtr outSchema) {
+	if (order != "none" && schemaHas (outSchema, order))
+		return order;
+	return "none";
+}
+
+string orderDesc (const string &order) {
+	return order == "none" ? "not sorted" : "sorted on " + order;
+}
+
 // the number of records actually in a table
 long countRecords (MyDB_TableReaderWriterPtr table) {
 	long n = 0;
@@ -169,8 +203,10 @@ string keyClass (MyDB_AttTypePtr t) {
 // left attributes and the other over only right attributes, put in (left, right) order.  It is
 // a key only if both operands are numeric or both are strings; other cross-input equalities are
 // returned in residual (they stay in the final predicate either way)
+// keyIds gets, for each key, the attribute names of its left and right operands ("" for an
+// operand that is not a plain attribute)
 void extractKeys (vector <ExprTreePtr> &preds, MyDB_TableReaderWriterPtr left, MyDB_TableReaderWriterPtr right,
-	vector <pair <string, string>> &keys, vector <string> &residual) {
+	vector <pair <string, string>> &keys, vector <string> &residual, vector <pair <string, string>> &keyIds) {
 
 	MyDB_SchemaPtr ls = left->getTable ()->getSchema ();
 	MyDB_SchemaPtr rs = right->getTable ()->getSchema ();
@@ -180,20 +216,24 @@ void extractKeys (vector <ExprTreePtr> &preds, MyDB_TableReaderWriterPtr left, M
 		int lhsSide = sideOf (p->getLHS (), ls, rs);
 		int rhsSide = sideOf (p->getRHS (), ls, rs);
 		pair <string, string> key;
-		if (lhsSide == 1 && rhsSide == 2)
-			key = make_pair (p->getLHS ()->toString (), p->getRHS ()->toString ());
-		else if (lhsSide == 2 && rhsSide == 1)
-			key = make_pair (p->getRHS ()->toString (), p->getLHS ()->toString ());
-		else
+		ExprTreePtr lOp, rOp;
+		if (lhsSide == 1 && rhsSide == 2) {
+			lOp = p->getLHS (); rOp = p->getRHS ();
+		} else if (lhsSide == 2 && rhsSide == 1) {
+			lOp = p->getRHS (); rOp = p->getLHS ();
+		} else
 			continue;
+		key = make_pair (lOp->toString (), rOp->toString ());
 
 		MyDB_RecordPtr lRec = left->getEmptyRecord ();
 		MyDB_RecordPtr rRec = right->getEmptyRecord ();
 		string lc = keyClass (lRec->getType (key.first));
 		string rc = keyClass (rRec->getType (key.second));
-		if (lc != "" && lc == rc)
+		if (lc != "" && lc == rc) {
 			keys.push_back (key);
-		else
+			keyIds.push_back (make_pair (lOp->isId () ? lOp->getId () : string (""),
+				rOp->isId () ? rOp->getId () : string ("")));
+		} else
 			residual.push_back (p->toString ());
 	}
 }
@@ -204,6 +244,7 @@ struct JoinInput {
 	string selection;	// the per-side selection predicate passed to the join
 	bool owned;		// a temporary table this join must kill once it is done
 	string description;	// for the plan
+	string order;		// the attribute its records are known to be sorted on, or "none"
 };
 
 // gets one input ready: a scan child is folded (its aliased base table, its predicates);
@@ -216,8 +257,10 @@ bool prepareInput (LogicalOpPtr child, ExecContext &ctx, int depth, const string
 			return false;
 		in.selection = conjunction (scan->getPredicates ());
 		in.owned = false;
+		in.order = baseOrder (scan->getInputTable ());
 		in.description = scan->getInputTableName () + " (base table, folded scan)";
-		ctx.line (depth + 1) << "FOLDED TABLE SCAN " << scan->getInputTableName () << " into the " << side
+		ctx.line (depth + 1) << "FOLDED TABLE SCAN " << scan->getInputTableName () << " (" << in.rw->getTable ()->getFileType ()
+			<< " file, " << orderDesc (in.order) << ") into the " << side
 			<< " input of the join, selection: " << in.selection << " (no table materialized)\n";
 	} else {
 		in.rw = child->execute (ctx, depth + 1);
@@ -225,6 +268,7 @@ bool prepareInput (LogicalOpPtr child, ExecContext &ctx, int depth, const string
 			return false;
 		in.selection = "bool[true]";
 		in.owned = !child->returnedBaseTable;
+		in.order = normalizeOrder (in.rw->getTable ()->getSortAtt ());
 		in.description = in.rw->getTable ()->getName ();
 	}
 	return true;
@@ -278,9 +322,15 @@ MyDB_TableReaderWriterPtr LogicalTableScan :: execute (ExecContext &ctx, int dep
 	}
 	input = nullptr;
 
+	// filtering keeps the input order; it is known only if the attribute survives
+	string inOrder = baseOrder (inputSpec);
+	string outOrder = orderIfKept (inOrder, output->getTable ()->getSchema ());
+	output->getTable ()->setSortAtt (outOrder);
+
 	long n = countRecords (output);
-	ctx.line (depth) << "TABLE SCAN " << inputSpec->getName () << ", selection: " << predicate
-		<< " -> " << output->getTable ()->getName () << ": " << n << " records, not sorted\n";
+	ctx.line (depth) << "TABLE SCAN " << inputSpec->getName () << " (" << inputSpec->getFileType () << " file, "
+		<< orderDesc (inOrder) << "), selection: " << predicate
+		<< " -> " << output->getTable ()->getName () << ": " << n << " records, " << orderDesc (outOrder) << "\n";
 	return output;
 }
 
@@ -305,7 +355,19 @@ MyDB_TableReaderWriterPtr LogicalJoin :: execute (ExecContext &ctx, int depth) {
 
 	vector <pair <string, string>> keys;
 	vector <string> residual;
-	extractKeys (outputSelectionPredicate, left.rw, right.rw, keys, residual);
+	vector <pair <string, string>> keyIds;
+	extractKeys (outputSelectionPredicate, left.rw, right.rw, keys, residual, keyIds);
+
+	// the first equality whose operands are the attributes both inputs are sorted on
+	int mergeKey = -1;
+	if (left.order != "none" && right.order != "none") {
+		for (size_t i = 0; i < keys.size (); i++) {
+			if (keyIds[i].first == left.order && keyIds[i].second == right.order) {
+				mergeKey = (int) i;
+				break;
+			}
+		}
+	}
 
 	long leftPages = left.rw->getNumPages ();
 	long rightPages = right.rw->getNumPages ();
@@ -315,8 +377,16 @@ MyDB_TableReaderWriterPtr LogicalJoin :: execute (ExecContext &ctx, int depth) {
 	MyDB_TableReaderWriterPtr output = makeTempOutput (ctx, outputSpec);
 	string algorithm;
 	vector <pair <string, string>> keysUsed;
+	int orderedOn = -1;	// the key the output is in nondecreasing order of, if any
 	{
-		if (smallerFits) {
+		if (mergeKey >= 0) {
+			algorithm = "MERGE JOIN (both inputs already sorted)";
+			keysUsed.push_back (keys[mergeKey]);
+			orderedOn = mergeKey;
+			MergeJoin op (left.rw, right.rw, output, finalPredicate, projections, keys[mergeKey],
+				left.selection, right.selection);
+			op.run ();
+		} else if (smallerFits) {
 			algorithm = "SCAN JOIN";
 			keysUsed = keys;
 			ScanJoin op (left.rw, right.rw, output, finalPredicate, projections, keys,
@@ -325,6 +395,7 @@ MyDB_TableReaderWriterPtr LogicalJoin :: execute (ExecContext &ctx, int depth) {
 		} else if (!keys.empty ()) {
 			algorithm = "SORT MERGE JOIN";
 			keysUsed.push_back (keys[0]);
+			orderedOn = 0;
 			SortMergeJoin op (left.rw, right.rw, output, finalPredicate, projections, keys[0],
 				left.selection, right.selection);
 			op.run ();
@@ -336,8 +407,22 @@ MyDB_TableReaderWriterPtr LogicalJoin :: execute (ExecContext &ctx, int depth) {
 		}
 	}
 
+	// the output order: the merge key's left attribute if it is in the output, else its right
+	// attribute, else none; ScanJoin and BlockNestedLoopJoin outputs are not sorted
+	string outOrder = "none";
+	if (orderedOn >= 0) {
+		MyDB_SchemaPtr outSchema = output->getTable ()->getSchema ();
+		string l = keyIds[orderedOn].first, r = keyIds[orderedOn].second;
+		if (l != "" && schemaHas (outSchema, l))
+			outOrder = l;
+		else if (r != "" && schemaHas (outSchema, r))
+			outOrder = r;
+	}
+	output->getTable ()->setSortAtt (outOrder);
+
 	// the physical join is gone; now the temporary inputs can go
 	string leftDesc = left.description, rightDesc = right.description;
+	string leftOrder = left.order, rightOrder = right.order;
 	string leftSel = left.selection, rightSel = right.selection;
 	releaseInput (ctx, left);
 	releaseInput (ctx, right);
@@ -346,13 +431,14 @@ MyDB_TableReaderWriterPtr LogicalJoin :: execute (ExecContext &ctx, int depth) {
 	string residualDesc;
 	for (auto &r : residual)
 		residualDesc += (residualDesc == "" ? "" : ", ") + r;
-	ctx.line (depth) << algorithm << " left: " << leftDesc << ", right: " << rightDesc
-		<< ", keys: " << keysToString (keysUsed)
+	ctx.line (depth) << algorithm << " left: " << leftDesc << " (" << orderDesc (leftOrder) << "), right: "
+		<< rightDesc << " (" << orderDesc (rightOrder) << ")"
+		<< (mergeKey >= 0 ? ", merge equality: " : ", keys: ") << keysToString (keysUsed)
 		<< (residual.empty () ? "" : ", type-incompatible equalities left to the final predicate: " + residualDesc)
 		<< ", left selection: " << leftSel << ", right selection: " << rightSel
 		<< ", final predicate: " << finalPredicate
 		<< ", pages: left " << leftPages << ", right " << rightPages << ", buffer " << bufferPages
-		<< " -> " << output->getTable ()->getName () << ": " << n << " records, not sorted\n";
+		<< " -> " << output->getTable ()->getName () << ": " << n << " records, " << orderDesc (outOrder) << "\n";
 	return output;
 }
 

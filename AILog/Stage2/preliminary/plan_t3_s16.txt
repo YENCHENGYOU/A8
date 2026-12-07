@@ -1,0 +1,11 @@
+Query: SELECT n.n_name, SUM (1) FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey JOIN supplier AS s ON s.s_nationkey = c.c_nationkey WHERE (s.s_acctbal > 9950.0) AND (c.c_acctbal < 0.0) GROUP BY n.n_name
+
+        FOLDED TABLE SCAN customer (sorted file, sorted on c_c_nationkey) into the left input of the join, selection: < ([c_c_acctbal], double[0.000000]) (no table materialized)
+        FOLDED TABLE SCAN nation (sorted file, sorted on n_n_nationkey) into the right input of the join, selection: bool[true] (no table materialized)
+    MERGE JOIN (both inputs already sorted) left: customer (base table, folded scan) (sorted on c_c_nationkey), right: nation (base table, folded scan) (sorted on n_n_nationkey), merge equality: ([c_c_nationkey] = [n_n_nationkey]), left selection: < ([c_c_acctbal], double[0.000000]), right selection: bool[true], final predicate: == ([c_c_nationkey], [n_n_nationkey]), pages: left 205, right 1, buffer 16 -> tempTable6: 13692 records, sorted on c_c_nationkey
+    FOLDED TABLE SCAN supplier (sorted file, sorted on s_s_nationkey) into the right input of the join, selection: > ([s_s_acctbal], double[9950.000000]) (no table materialized)
+MERGE JOIN (both inputs already sorted) left: tempTable6 (sorted on c_c_nationkey), right: supplier (base table, folded scan) (sorted on s_s_nationkey), merge equality: ([c_c_nationkey] = [s_s_nationkey]), left selection: bool[true], right selection: > ([s_s_acctbal], double[9950.000000]), final predicate: == ([s_s_nationkey], [c_c_nationkey]), pages: left 2, right 12, buffer 16 -> tempTable0: 18603 records, not sorted
+AGGREGATE (hash-based), 1 grouping attribute, 1 aggregate -> aggOut: 18 groups
+PROJECT 2 expressions -> out: 18 records
+
+rows: 18, hash: 0xc439eb6f2a905923, time: 0.100514 seconds

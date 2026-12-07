@@ -1,0 +1,8 @@
+Query: SELECT c.c_name, s.s_name FROM customer AS c JOIN supplier AS s ON c.c_nationkey = s.s_nationkey AND c.c_custkey = s.s_suppkey
+
+    FOLDED TABLE SCAN customer (sorted file, sorted on c_c_nationkey) into the left input of the join, selection: bool[true] (no table materialized)
+    FOLDED TABLE SCAN supplier (sorted file, sorted on s_s_nationkey) into the right input of the join, selection: bool[true] (no table materialized)
+MERGE JOIN (both inputs already sorted) left: customer (base table, folded scan) (sorted on c_c_nationkey), right: supplier (base table, folded scan) (sorted on s_s_nationkey), merge equality: ([c_c_nationkey] = [s_s_nationkey]), left selection: bool[true], right selection: bool[true], final predicate: && (== ([c_c_nationkey], [s_s_nationkey]), == ([c_c_custkey], [s_s_suppkey])), pages: left 205, right 12, buffer 16 -> tempTable0: 386 records, not sorted
+PROJECT 2 expressions -> out: 386 records
+
+rows: 386, hash: 0x8d687dd64cccbdc0, time: 7.39905 seconds

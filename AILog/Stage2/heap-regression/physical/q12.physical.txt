@@ -1,0 +1,36 @@
+Query: 
+SELECT
+        c2.c_name,
+        p.p_name,
+        SUM (1)
+FROM
+        customer AS c1
+        JOIN orders AS o1 ON o1.o_custkey = c1.c_custkey
+        JOIN lineitem AS l1 ON o1.o_orderkey = l1.l_orderkey
+        JOIN lineitem AS l2 ON l1.l_partkey = l2.l_partkey
+        JOIN part AS p ON p.p_partkey = l2.l_partkey
+        JOIN orders AS o2 ON o2.o_orderkey = l2.l_orderkey
+        JOIN customer AS c2 ON o2.o_custkey = c2.c_custkey
+WHERE
+        (c1.c_name = "Customer#000129200")
+GROUP BY
+        c2.c_name,
+        p.p_name
+
+    FOLDED TABLE SCAN customer (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+                FOLDED TABLE SCAN lineitem (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+                    FOLDED TABLE SCAN lineitem (heap file, not sorted) into the left input of the join, selection: bool[true] (no table materialized)
+                        FOLDED TABLE SCAN customer (heap file, not sorted) into the left input of the join, selection: == ([c1_c_name], string[Customer#000129200]) (no table materialized)
+                        FOLDED TABLE SCAN orders (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+                    SCAN JOIN left: customer (base table, folded scan) (not sorted), right: orders (base table, folded scan) (not sorted), keys: ([c1_c_custkey] = [o1_o_custkey]), left selection: == ([c1_c_name], string[Customer#000129200]), right selection: bool[true], final predicate: == ([o1_o_custkey], [c1_c_custkey]), pages: left 205, right 1465, buffer 1024 -> tempTable71: 14 records, not sorted
+                SCAN JOIN left: lineitem (base table, folded scan) (not sorted), right: tempTable71 (not sorted), keys: ([l1_l_orderkey] = [o1_o_orderkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([o1_o_orderkey], [l1_l_orderkey]), pages: left 7367, right 1, buffer 1024 -> tempTable86: 52 records, not sorted
+            SCAN JOIN left: lineitem (base table, folded scan) (not sorted), right: tempTable86 (not sorted), keys: ([l2_l_partkey] = [l1_l_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([l1_l_partkey], [l2_l_partkey]), pages: left 7367, right 1, buffer 1024 -> tempTable93: 1581 records, not sorted
+            FOLDED TABLE SCAN orders (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+        SCAN JOIN left: tempTable93 (not sorted), right: orders (base table, folded scan) (not sorted), keys: ([l2_l_orderkey] = [o2_o_orderkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([o2_o_orderkey], [l2_l_orderkey]), pages: left 1, right 1465, buffer 1024 -> tempTable95: 1581 records, not sorted
+        FOLDED TABLE SCAN part (heap file, not sorted) into the right input of the join, selection: bool[true] (no table materialized)
+    SCAN JOIN left: tempTable95 (not sorted), right: part (base table, folded scan) (not sorted), keys: ([l2_l_partkey] = [p_p_partkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([p_p_partkey], [l2_l_partkey]), pages: left 1, right 212, buffer 1024 -> tempTable65: 1581 records, not sorted
+SCAN JOIN left: customer (base table, folded scan) (not sorted), right: tempTable65 (not sorted), keys: ([c2_c_custkey] = [o2_o_custkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([o2_o_custkey], [c2_c_custkey]), pages: left 205, right 1, buffer 1024 -> tempTable0: 1581 records, not sorted
+AGGREGATE (hash-based), 2 grouping attributes, 1 aggregate -> aggOut: 1581 groups
+PROJECT 3 expressions -> out: 1581 records
+
+rows: 1581, hash: 0x9b1fe230e3b1a5da, time: 3.50857 seconds

@@ -1,0 +1,3 @@
+19:36:02 5810M total 474M customer.bin lineitem.bin lineitem_sortstage.bin myCat nation.bin orders.bin part.bin partsupp.bin physical.txt region.bin sqlUnitTest supplier.bin tempFile 
+19:36:19 5810M total 474M customer.bin lineitem.bin lineitem_sortstage.bin myCat nation.bin orders.bin part.bin partsupp.bin physical.txt region.bin sqlUnitTest supplier.bin tempFile 
+19:36:37 6297M total 961M customer.bin lineitem.bin myCat nation.bin orders.bin orders_sortstage.bin part.bin partsupp.bin physical.txt region.bin sqlUnitTest supplier.bin tempFile 

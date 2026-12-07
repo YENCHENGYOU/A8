@@ -1,0 +1,22 @@
+|n.n_name          |agg.sum_0         |
+|BRAZIL            |1608              |
+|CANADA            |567               |
+|EGYPT             |1088              |
+|FRANCE            |591               |
+|INDIA             |1128              |
+|INDONESIA         |1070              |
+|IRAN              |1728              |
+|JAPAN             |1048              |
+|JORDAN            |532               |
+|KENYA             |519               |
+|MOROCCO           |535               |
+|MOZAMBIQUE        |1104              |
+|CHINA             |558               |
+|ROMANIA           |1680              |
+|SAUDI ARABIA      |1689              |
+|VIETNAM           |548               |
+|UNITED KINGDOM    |990               |
+|UNITED STATES     |1620              |
+rows: 18, hash: 0xc439eb6f2a905923
+Query time: 0.100514 seconds
+

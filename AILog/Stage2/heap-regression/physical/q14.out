@@ -1,0 +1,40 @@
+|p.p_name          |s.s_name          |ps.ps_supplycost  |
+|aquamarine cyan ch|Supplier#000000002|149.740000        |
+|rosy violet bisque|Supplier#000000003|359.640000        |
+|lace peru chocolat|Supplier#000000004|707.770000        |
+|tan dark frosted s|Supplier#000000005|165.890000        |
+|firebrick purple c|Supplier#000000006|423.620000        |
+|peru cyan tan plum|Supplier#000000007|625.510000        |
+|dark purple orchid|Supplier#000000008|275.880000        |
+|medium cream hot i|Supplier#000000009|950.590000        |
+|moccasin sandy bro|Supplier#000000010|512.200000        |
+|aquamarine cyan ch|Supplier#000002517|398.010000        |
+|rosy violet bisque|Supplier#000002518|783.890000        |
+|lace peru chocolat|Supplier#000002519|613.100000        |
+|tan dark frosted s|Supplier#000002520|218.880000        |
+|firebrick purple c|Supplier#000002521|19.200000         |
+|peru cyan tan plum|Supplier#000002522|689.030000        |
+|dark purple orchid|Supplier#000002523|561.810000        |
+|medium cream hot i|Supplier#000002524|696.320000        |
+|moccasin sandy bro|Supplier#000002525|305.320000        |
+|aquamarine cyan ch|Supplier#000005032|202.200000        |
+|rosy violet bisque|Supplier#000005033|142.170000        |
+|lace peru chocolat|Supplier#000005034|789.890000        |
+|tan dark frosted s|Supplier#000005035|553.130000        |
+|firebrick purple c|Supplier#000005036|255.460000        |
+|peru cyan tan plum|Supplier#000005037|224.290000        |
+|dark purple orchid|Supplier#000005038|42.060000         |
+|medium cream hot i|Supplier#000005039|970.040000        |
+|moccasin sandy bro|Supplier#000005040|824.820000        |
+|aquamarine cyan ch|Supplier#000007547|992.240000        |
+|rosy violet bisque|Supplier#000007548|117.660000        |
+|lace peru chocolat|Supplier#000007549|96.940000         |
+|tan dark frosted s|Supplier#000007550|879.190000        |
+|firebrick purple c|Supplier#000007551|77.890000         |
+|peru cyan tan plum|Supplier#000007552|698.960000        |
+|dark purple orchid|Supplier#000007553|829.470000        |
+|medium cream hot i|Supplier#000007554|958.900000        |
+|moccasin sandy bro|Supplier#000007555|771.810000        |
+rows: 36, hash: 0x3d65202ffc290432
+Query time: 0.473579 seconds
+

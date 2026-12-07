@@ -1,0 +1,15 @@
+Query: 
+SELECT
+        SUM (1),
+        AVG ((o.o_totalprice - 32592.14) / 32592.14)
+FROM
+        orders AS o
+WHERE
+        (o.o_orderstatus = "F") AND
+        (o.o_orderpriority < "2-HIGH" OR o.o_orderpriority = "2-HIGH")
+
+TABLE SCAN orders (sorted file, sorted on o_o_orderkey), selection: && (== ([o_o_orderstatus], string[F]), || (< ([o_o_orderpriority], string[2-HIGH]), == ([o_o_orderpriority], string[2-HIGH]))) -> tempTable0: 292098 records, not sorted
+AGGREGATE (hash-based), 0 grouping attributes, 2 aggregates -> aggOut: 1 groups
+PROJECT 2 expressions -> out: 1 records
+
+rows: 1, hash: 0xb28021a22c0a3300, time: 0.563066 seconds

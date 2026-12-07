@@ -1,0 +1,9 @@
+Query: SELECT n.n_name, SUM (c.c_acctbal) FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE (c.c_mktsegment = "BUILDING") AND (n.n_regionkey = 1) GROUP BY n.n_name
+
+    FOLDED TABLE SCAN customer (sorted file, sorted on c_c_nationkey) into the left input of the join, selection: == ([c_c_mktsegment], string[BUILDING]) (no table materialized)
+    FOLDED TABLE SCAN nation (sorted file, sorted on n_n_nationkey) into the right input of the join, selection: == ([n_n_regionkey], int[1]) (no table materialized)
+MERGE JOIN (both inputs already sorted) left: customer (base table, folded scan) (sorted on c_c_nationkey), right: nation (base table, folded scan) (sorted on n_n_nationkey), merge equality: ([c_c_nationkey] = [n_n_nationkey]), left selection: == ([c_c_mktsegment], string[BUILDING]), right selection: == ([n_n_regionkey], int[1]), final predicate: == ([c_c_nationkey], [n_n_nationkey]), pages: left 205, right 1, buffer 16 -> tempTable0: 6152 records, not sorted
+AGGREGATE (hash-based), 1 grouping attribute, 1 aggregate -> aggOut: 5 groups
+PROJECT 2 expressions -> out: 5 records
+
+rows: 5, hash: 0xf2585a29aa9c9584, time: 0.0704371 seconds
