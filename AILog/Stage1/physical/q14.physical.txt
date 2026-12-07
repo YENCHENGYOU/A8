@@ -1,0 +1,24 @@
+Query: 
+
+SELECT
+        p.p_name,
+        s.s_name,
+        ps.ps_supplycost
+FROM
+        part AS p
+        JOIN partsupp AS ps ON p.p_partkey = ps.ps_partkey
+        JOIN supplier AS s ON ps.ps_suppkey = s.s_suppkey
+WHERE
+        (p.p_partkey > 150000)
+        AND (p.p_partkey < 150010)
+        AND (ps.ps_partkey > 150000)
+        AND (ps.ps_partkey < 150010)
+
+        FOLDED TABLE SCAN part into the left input of the join, selection: && (> ([p_p_partkey], int[150000]), < ([p_p_partkey], int[150010])) (no table materialized)
+        FOLDED TABLE SCAN partsupp into the right input of the join, selection: && (> ([ps_ps_partkey], int[150000]), < ([ps_ps_partkey], int[150010])) (no table materialized)
+    SCAN JOIN left: part (base table, folded scan), right: partsupp (base table, folded scan), keys: ([p_p_partkey] = [ps_ps_partkey]), left selection: && (> ([p_p_partkey], int[150000]), < ([p_p_partkey], int[150010])), right selection: && (> ([ps_ps_partkey], int[150000]), < ([ps_ps_partkey], int[150010])), final predicate: == ([p_p_partkey], [ps_ps_partkey]), pages: left 212, right 956, buffer 1024 -> tempTable6: 36 records, not sorted
+    FOLDED TABLE SCAN supplier into the right input of the join, selection: bool[true] (no table materialized)
+SCAN JOIN left: tempTable6, right: supplier (base table, folded scan), keys: ([ps_ps_suppkey] = [s_s_suppkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([ps_ps_suppkey], [s_s_suppkey]), pages: left 1, right 12, buffer 1024 -> tempTable0: 36 records, not sorted
+PROJECT 3 expressions -> out: 36 records
+
+rows: 36, hash: 0x3d65202ffc290432, time: 0.457162 seconds

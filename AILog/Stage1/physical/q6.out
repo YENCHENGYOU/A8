@@ -1,0 +1,6 @@
+|l.l_shipmode      |agg.sum_0         |
+|TRUCK             |49645             |
+|RAIL              |50059             |
+rows: 2, hash: 0xd1fa019452122848
+Query time: 6.19874 seconds
+

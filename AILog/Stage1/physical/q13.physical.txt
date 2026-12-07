@@ -1,0 +1,17 @@
+Query: 
+SELECT
+        o.o_orderkey,
+        o.o_totalprice,
+        c.c_name
+FROM
+        orders AS o JOIN customer AS c ON o.o_custkey = c.c_custkey
+WHERE
+        (o.o_orderdate = "1995-03-15")
+        AND (o.o_totalprice > 250000.0)
+
+    FOLDED TABLE SCAN customer into the left input of the join, selection: bool[true] (no table materialized)
+    FOLDED TABLE SCAN orders into the right input of the join, selection: && (== ([o_o_orderdate], string[1995-03-15]), > ([o_o_totalprice], double[250000.000000])) (no table materialized)
+SCAN JOIN left: customer (base table, folded scan), right: orders (base table, folded scan), keys: ([c_c_custkey] = [o_o_custkey]), left selection: bool[true], right selection: && (== ([o_o_orderdate], string[1995-03-15]), > ([o_o_totalprice], double[250000.000000])), final predicate: == ([o_o_custkey], [c_c_custkey]), pages: left 205, right 1465, buffer 1024 -> tempTable0: 97 records, not sorted
+PROJECT 3 expressions -> out: 97 records
+
+rows: 97, hash: 0x7366492098b9c582, time: 0.786674 seconds

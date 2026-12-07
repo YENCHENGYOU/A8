@@ -1,0 +1,35 @@
+Query: 
+SELECT
+        n.n_name,
+        o.o_orderdate,
+        l.l_extendedprice * (1 - l.l_discount) - ps.ps_supplycost * l.l_quantity
+FROM
+        lineitem AS l
+        JOIN supplier AS s ON s.s_suppkey = l.l_suppkey
+        JOIN partsupp AS ps ON ps.ps_suppkey = l.l_suppkey AND ps.ps_partkey = l.l_partkey
+        JOIN part AS p ON p.p_partkey = l.l_partkey
+        JOIN orders AS o ON o.o_orderkey = l.l_orderkey
+        JOIN nation AS n ON s.s_nationkey = n.n_nationkey
+WHERE
+        (l.l_shipmode = "TRUCK" OR l.l_shipmode = "RAIL")
+        AND (l.l_shipdate < "1998-12-01")
+        AND (l.l_shipdate > "1998-06-01")
+        AND (p.p_type = "STANDARD POLISHED TIN" OR
+             p.p_type = "ECONOMY BRUSHED TIN" OR
+             p.p_type = "ECONOMY POLISHED NICKEL" OR
+             p.p_type = "SMALL ANODIZED COPPER")
+
+    FOLDED TABLE SCAN nation into the left input of the join, selection: bool[true] (no table materialized)
+        FOLDED TABLE SCAN part into the left input of the join, selection: || (|| (|| (== ([p_p_type], string[STANDARD POLISHED TIN]), == ([p_p_type], string[ECONOMY BRUSHED TIN])), == ([p_p_type], string[ECONOMY POLISHED NICKEL])), == ([p_p_type], string[SMALL ANODIZED COPPER])) (no table materialized)
+                FOLDED TABLE SCAN orders into the left input of the join, selection: bool[true] (no table materialized)
+                    FOLDED TABLE SCAN lineitem into the left input of the join, selection: && (|| (== ([l_l_shipmode], string[TRUCK]), == ([l_l_shipmode], string[RAIL])), && (< ([l_l_shipdate], string[1998-12-01]), > ([l_l_shipdate], string[1998-06-01]))) (no table materialized)
+                    FOLDED TABLE SCAN partsupp into the right input of the join, selection: bool[true] (no table materialized)
+                SORT MERGE JOIN left: lineitem (base table, folded scan), right: partsupp (base table, folded scan), keys: ([l_l_suppkey] = [ps_ps_suppkey]), left selection: && (|| (== ([l_l_shipmode], string[TRUCK]), == ([l_l_shipmode], string[RAIL])), && (< ([l_l_shipdate], string[1998-12-01]), > ([l_l_shipdate], string[1998-06-01]))), right selection: bool[true], final predicate: && (== ([ps_ps_suppkey], [l_l_suppkey]), == ([ps_ps_partkey], [l_l_partkey])), pages: left 7367, right 956, buffer 1024 -> tempTable37: 87329 records, not sorted
+            SCAN JOIN left: orders (base table, folded scan), right: tempTable37, keys: ([o_o_orderkey] = [l_l_orderkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([o_o_orderkey], [l_l_orderkey]), pages: left 1465, right 38, buffer 1024 -> tempTable44: 87329 records, not sorted
+            FOLDED TABLE SCAN supplier into the right input of the join, selection: bool[true] (no table materialized)
+        SCAN JOIN left: tempTable44, right: supplier (base table, folded scan), keys: ([l_l_suppkey] = [s_s_suppkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([s_s_suppkey], [l_l_suppkey]), pages: left 42, right 12, buffer 1024 -> tempTable42: 87329 records, not sorted
+    SCAN JOIN left: part (base table, folded scan), right: tempTable42, keys: ([p_p_partkey] = [l_l_partkey]), left selection: || (|| (|| (== ([p_p_type], string[STANDARD POLISHED TIN]), == ([p_p_type], string[ECONOMY BRUSHED TIN])), == ([p_p_type], string[ECONOMY POLISHED NICKEL])), == ([p_p_type], string[SMALL ANODIZED COPPER])), right selection: bool[true], final predicate: == ([p_p_partkey], [l_l_partkey]), pages: left 212, right 42, buffer 1024 -> tempTable33: 2347 records, not sorted
+SCAN JOIN left: nation (base table, folded scan), right: tempTable33, keys: ([n_n_nationkey] = [s_s_nationkey]), left selection: bool[true], right selection: bool[true], final predicate: == ([s_s_nationkey], [n_n_nationkey]), pages: left 1, right 2, buffer 1024 -> tempTable0: 2347 records, not sorted
+PROJECT 3 expressions -> out: 2347 records
+
+rows: 2347, hash: 0xc6a4c46e8572cae6, time: 7.4301 seconds
